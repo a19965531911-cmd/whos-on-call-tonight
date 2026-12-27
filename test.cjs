@@ -17,6 +17,7 @@ const { chromium } = require("playwright"),
     await p.goto(target);
     let click = async (t) => p.getByText(t, { exact: true }).first().click(),
       btn = async (t) => p.getByRole("button", { name: t }).first().click();
+    await btn("开始值班");
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(400);
     await p.screenshot({ path: "screen.png" });
@@ -52,6 +53,19 @@ const { chromium } = require("playwright"),
     let check = p.locator("article input[type=checkbox]");
     await check.nth(0).check();
     await check.nth(1).check();
+    await p.keyboard.press("e");
+    await p.getByLabel("病历摘录").selectOption("1");
+    await p.getByLabel("检验线索").selectOption("1");
+    await btn("核对关联");
+    await btn("解除关联");
+    await btn("核对关联");
+    await btn("关闭");
+    await btn("收起侧栏");
+    await btn("展开侧栏");
+    await btn("返回标题页");
+    await p.reload();
+    await btn("继续值班");
+    await p.getByText(/已关联 · 现病史/).waitFor();
     await btn("核对选中");
     await btn("前往查阅");
     await p.locator(".drugRefs").first().waitFor();

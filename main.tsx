@@ -24,7 +24,6 @@ import {
   ChevronRight,
   UserRound,
   Search,
-  FolderOpen,
   FileText,
   FlaskConical,
   Pill,
@@ -101,6 +100,7 @@ function timeStr(n: number) {
 function activeClock() {
   return (
     db.logged &&
+    path !== "/welcome" &&
     !path.startsWith("/shift") &&
     s?.chart &&
     !s.done &&
@@ -224,43 +224,6 @@ function Shift() {
     </div>
   );
 }
-function Skyline() {
-  return (
-    <svg className="skyline" viewBox="0 0 380 62" aria-hidden>
-      <defs>
-        <pattern
-          width="9"
-          height="9"
-          id="windows"
-          patternUnits="userSpaceOnUse"
-        >
-          <path fill="#72c6ef" d="M2 2h4v3H2z" />
-        </pattern>
-      </defs>
-      <path fill="#93d7ee" d="M87 8a11 11 0 1 0 12 15A13 13 0 0 1 87 8" />
-      {[15, 57, 128, 155, 247, 299, 345].map((x, j) => (
-        <circle key={x} cx={x} cy={7 + ((j * 13) % 24)} r="1" fill="#aff4ff" />
-      ))}
-      {[17, 30, 20, 15, 29, 39, 48, 31, 24, 15, 31, 23, 17].map((h, j) => (
-        <g key={j} transform={"translate(" + j * 29 + " " + (62 - h) + ")"}>
-          <rect width="28" height={h} fill={j % 2 ? "#10447a" : "#0c365e"} />
-          <rect
-            x="3"
-            y={j === 6 ? 16 : 3}
-            width="22"
-            height={h - 5}
-            fill="url(#windows)"
-            opacity=".45"
-          />
-          <path fill="#ffdb92" d={"M7 " + (h - 10) + "h4v3H7z"} />
-          {j === 6 && (
-            <path fill="#bafffa" d="M12 3h4v4h4v4h-4v4h-4v-4H8V7h4z" />
-          )}
-        </g>
-      ))}
-    </svg>
-  );
-}
 function pins() {
   return (s.pins || []) as number[];
 }
@@ -319,6 +282,7 @@ function Evidence() {
   const [text, set] = useState(s.scratch || "");
   return (
     <>
+      <LinkNotes />
       <div className="evidenceList">
         {s.chart && (
           <p>
@@ -537,7 +501,7 @@ function ShiftTools() {
 }
 
 function render() {
-  route = location.hash.slice(1).split("?")[0] || "/workstation";
+  route = location.hash.slice(1).split("?")[0] || "/welcome";
   let m = route.match(/^\/patients\/(\d+)(?:\/(\w+))?$/);
   if (m) {
     if (cases[+m[1] - 1] && unlocked(db, +m[1] - 1)) db.id = +m[1] - 1;
@@ -564,11 +528,21 @@ function render() {
       : route === "/workstation"
         ? "/chart"
         : route;
+  if (
+    db.logged &&
+    (m ||
+      route === "/workstation" ||
+      route.startsWith("/shift") ||
+      ["/pharmacy", "/handover", "/messages"].includes(route))
+  )
+    db.lastRoute = route;
   if (c.links) {
     s.linked ??= [];
     s.flags ??= [];
     s.selected ??= [];
   }
+  if (s.pair && (!pins().includes(s.pair[0]) || !s.labs.includes(s.pair[1])))
+    delete s.pair;
   if (path === "/history" && !c.links) s.history = true;
   persist();
   document.body.classList.toggle("night", !!db.night);
@@ -597,13 +571,16 @@ window.onkeydown = (e) => {
   }
   if (e.key === "Escape") return close();
   if (
+    path === "/welcome" ||
     e.repeat ||
     modal ||
     !db.logged ||
     e.ctrlKey ||
     e.altKey ||
     e.metaKey ||
-    (e.target as HTMLElement).closest("input,textarea,select,[contenteditable]")
+    (e.target as HTMLElement).closest(
+      "input:not([type=checkbox]),textarea,select,[contenteditable]",
+    )
   )
     return;
   if (e.key.toLowerCase() === "e") evidence();
@@ -767,14 +744,8 @@ function Left() {
             </button>
           ),
       )}
-      <div className="bar">
-        <FolderOpen />
-        病历目录
-      </div>
-      <details open>
-        <summary>
-          {c.bed} 床　{c.name}
-        </summary>
+      <details>
+        <summary>病历目录　{c.bed} 床</summary>
         {tabs.map(([u, t, I]) => (
           <button
             key={u}
@@ -818,32 +789,33 @@ function Right() {
         <Shift />
         <Pager />
       </div>
-      <div className="bar">
-        <ClipboardList />
-        值班任务
+      <section className="brief">
         <small>
-          {steps().filter((a) => a[1]).length} / {steps().length}
+          {s.done ? "交班回顾" : "当前委托"}　/　{s.level}
         </small>
-      </div>
-      <section>
-        <div className="blue">
-          {chapters[c.chapter]}　<small>{s.level}</small>
-        </div>
         <h3>
           {c.bed} 床 · {c.title}
         </h3>
-        {steps().map(([a, b, u], j) => (
-          <button
-            key={j}
-            className={"step " + (b ? "green" : active === j ? "selected" : "")}
-            onClick={() => go(u)}
-          >
-            {b ? <CheckCircle2 /> : active === j ? <Activity /> : <Circle />}
-            {a}
-            {active === j && <ChevronRight />}
-          </button>
-        ))}
+        <p>{c.brief}</p>
         <ShiftTools />
+        <details key={i}>
+          <summary>
+            调查进度　{steps().filter((a) => a[1]).length} / {steps().length}
+          </summary>
+          {steps().map(([a, b, u], j) => (
+            <button
+              key={j}
+              className={
+                "step " + (b ? "green" : active === j ? "selected" : "")
+              }
+              onClick={() => go(u)}
+            >
+              {b ? <CheckCircle2 /> : active === j ? <Activity /> : <Circle />}
+              {a}
+              {active === j && <ChevronRight />}
+            </button>
+          ))}
+        </details>
         <button className="hint" onClick={hint}>
           <Lightbulb />
           查看提示　{s.hints}/{c.hints.length}
@@ -851,12 +823,18 @@ function Right() {
       </section>
       <div className="bar">
         <MessagesSquare />
-        院内消息
+        值班记录
         <button onClick={() => go("/messages")}>
           全部 <ChevronRight />
         </button>
       </div>
-      {ms.slice(0, 4).map(([a], j) => (
+      {s.pair && (
+        <button className="step green" onClick={evidence}>
+          <CheckCircle2 />
+          已关联 · {parts[s.pair[0]]} 与检验
+        </button>
+      )}
+      {ms.slice(0, 3).map(([a], j) => (
         <button className="msg" key={j} onClick={() => message(j)}>
           <Avatar n={j} />
           <div>
@@ -952,66 +930,339 @@ function CompactBar() {
     </div>
   );
 }
+function NightView() {
+  const series = (n: number) => Array.from({ length: n }, (_, j) => j);
+  return (
+    <svg
+      className="nightView"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stopColor="#071934" />
+          <stop offset=".54" stopColor="#22528b" />
+          <stop offset=".79" stopColor="#edaa88" />
+          <stop offset="1" stopColor="#102744" />
+        </linearGradient>
+        <linearGradient id="dusk">
+          <stop stopColor="#051629" stopOpacity=".98" />
+          <stop offset=".38" stopColor="#071b35" stopOpacity=".88" />
+          <stop offset=".72" stopColor="#102345" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="moonlight">
+          <stop stopColor="#bbecff" stopOpacity=".48" />
+          <stop offset="1" stopColor="#67bcfa" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="glass" x2=".25" y2="1">
+          <stop stopColor="#35649a" />
+          <stop offset="1" stopColor="#112c4b" />
+        </linearGradient>
+        <linearGradient id="shade" x2="0" y2="1">
+          <stop stopColor="#07172b" stopOpacity="0" />
+          <stop offset="1" stopColor="#041323" />
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#sky)" />
+      {series(150).map((j) => (
+        <circle
+          key={j}
+          cx={(j * 433) % 1440}
+          cy={(j * j * 71) % 480}
+          r={0.45 + (j % 3) * 0.3}
+          fill="white"
+          opacity={0.2 + (j % 5) * 0.13}
+        />
+      ))}
+      <circle cx="901" cy="173" r="214" fill="url(#moonlight)" />
+      <circle cx="901" cy="173" r="42" fill="#fff9dc" />
+      <g fill="#b5d7ec" opacity=".16">
+        <path d="M530 255l299 -15 49 4 154 -6 -120 10zM780 220l138 -10 86 4zM1010 172l334 -19 96 -31v27z" />
+      </g>
+      {series(46).map((j) => (
+        <g
+          key={j}
+          transform={
+            "translate(" + j * 33 + " " + (486 + ((j * j * 17) % 164)) + ")"
+          }
+        >
+          <rect width="55" height="350" fill={j % 2 ? "#325278" : "#273f61"} />
+          {series(18).map((k) => (
+            <rect
+              key={k}
+              x={4 + (k % 3) * 9}
+              y={10 + Math.floor(k / 3) * 13}
+              width="5"
+              height="4"
+              fill="#ffdba5"
+              opacity={(k * j) % 7 === 1 ? 0.85 : 0.09}
+            />
+          ))}
+        </g>
+      ))}
+      <g transform="translate(1016 313) skewY(-6)">
+        <path fill="#102746" d="M-158 38L0 0v577h-158z" />
+        <path fill="#173454" d="M24 0v-41h186v41z" />
+        <path stroke="#577ba1" strokeWidth="3" d="M180 -41v-97m-18 97v-64" />
+        <circle className="beacon" cx="180" cy="-138" r="3" fill="#ff8666" />
+        <rect width="300" height="570" fill="url(#glass)" />
+        <rect y="-6" width="307" height="7" fill="#6093bf" />
+        <path fill="#ffca9b" d="M34 11h13v14h14v13H47v14H34V38H20V25h14z" />
+        <text
+          x="78"
+          y="44"
+          fill="#ffedc9"
+          fontSize="32"
+          letterSpacing="11"
+          fontWeight="700"
+        >
+          明德医院
+        </text>
+        {series(11).map((j) => (
+          <g key={j} transform={"translate(0 " + (68 + 44 * j) + ")"}>
+            <rect width="300" height="32" fill="#0f2b4a" />
+            {series(10).map((k) => (
+              <g key={k}>
+                <rect
+                  x={7 + k * 29}
+                  y="3"
+                  width="23"
+                  height="26"
+                  fill={
+                    [
+                      "#ffe4af",
+                      "#84d5fa",
+                      "#326290",
+                      "#ecaa70",
+                      "#204369",
+                      "#142f53",
+                      "#173459",
+                    ][(j * j + 7 * j + k * k + k * j + 3 * k) % 7]
+                  }
+                  opacity={(j + k) % 3 ? 0.84 : 0.52}
+                />
+                <path stroke="#102a46" d={"M" + (19 + k * 29) + " 2v28"} />
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+      {[
+        [727, 509, 10, 8],
+        [1218, 425, 10, 10],
+        [890, 658, 15, 6],
+      ].map(([x, y, n, h]) => (
+        <g key={x} transform={"translate(" + x + " " + y + ") skewY(-5)"}>
+          <rect width={n * 34} height={h * 46} fill="#153351" />
+          <rect width={n * 34} height="5" fill="#6893b3" />
+          {series(h * n).map((j) => (
+            <rect
+              key={j}
+              x={(j % n) * 34 + 6}
+              y={Math.floor(j / n) * 46 + 14}
+              width="24"
+              height="22"
+              fill={
+                ["#ffdc99", "#24456b", "#27527b", "#091e3c", "#4c87ac"][
+                  (j * 11 + j * j + Math.floor(j / n)) % 5
+                ]
+              }
+            />
+          ))}
+        </g>
+      ))}
+      <rect y="590" width="1440" height="310" fill="url(#shade)" />
+      <rect width="1440" height="900" fill="url(#dusk)" />
+    </svg>
+  );
+}
+function Welcome() {
+  const resume = db.lastRoute || s.chart || db.midnight?.start;
+  return (
+    <div className="welcome">
+      <NightView />
+      <div className="mast">
+        {logo()} 明德医院 <span>教学模拟</span>
+      </div>
+      <section>
+        <small>WHO’S ON CALL TONIGHT?</small>
+        <h1>今晚谁值班？</h1>
+        <p>
+          {resume
+            ? db.lastRoute?.startsWith("/shift")
+              ? "零点交接　/　四床联合值班"
+              : c.time + "　/　" + c.bed + " 床　" + c.title
+            : "19:55　/　距离交班还有五分钟。"}
+        </p>
+        <button
+          className="begin"
+          onClick={() =>
+            go(db.lastRoute || (db.midnight?.start ? "/shift" : "/workstation"))
+          }
+        >
+          {resume ? "继续值班" : "开始值班"}
+          <ArrowRight />
+        </button>
+        <button onClick={() => go("/chapters")}>
+          选择班次
+          <ChevronRight />
+        </button>
+        <button onClick={() => go("/learning")}>
+          学习档案
+          <ChevronRight />
+        </button>
+      </section>
+      <div className="fine">
+        V3.0　 /　 虚构病例 · 待医学审核 · 禁止用于诊疗
+      </div>
+    </div>
+  );
+}
+function LinkNotes() {
+  const [a, A] = useState(""),
+    [b, B] = useState(""),
+    [tip, T] = useState("");
+  const [link, setLink] = useState(s.pair);
+  return (
+    <div className="pair">
+      <strong>{link ? "已关联证据" : "关联证据"}</strong>
+      <p>{c.brief}</p>
+      {link ? (
+        <>
+          <p>
+            {parts[link[0]]} · {quote(link[0])}
+          </p>
+          <p>检验 · {c.labs[link[1]].join(" ")}</p>
+          <button
+            onClick={() => {
+              delete s.pair;
+              setLink(null);
+              T("");
+              render();
+            }}
+          >
+            解除关联
+          </button>
+        </>
+      ) : (
+        <>
+          <select
+            aria-label="病历摘录"
+            value={a}
+            onChange={(e) => {
+              A(e.target.value);
+              T("");
+            }}
+          >
+            <option value="">选择已摘录的病历段落</option>
+            {pins().map((j) => (
+              <option key={j} value={j}>
+                {parts[j]}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="检验线索"
+            value={b}
+            onChange={(e) => {
+              B(e.target.value);
+              T("");
+            }}
+          >
+            <option value="">选择已勾选的检验记录</option>
+            {s.labs.map((j: number) => (
+              <option key={j} value={j}>
+                {c.labs[j].join(" ")}
+              </option>
+            ))}
+          </select>
+          <button
+            className="primary"
+            onClick={() => {
+              if (!a || !b)
+                return T("先在电子病历摘录段落，并在检验检查勾选记录。");
+              if (+a !== c.anchor)
+                return T(
+                  c.anchor === 2
+                    ? "请追溯既往病史记录。"
+                    : "请寻找记录本次事件经过的段落。",
+                );
+              if (!c.pick.includes(+b))
+                return T(
+                  "这条记录对当前委托的解释有限，再对照检验时间和项目。",
+                );
+              s.pair = [+a, +b];
+              setLink(s.pair);
+              render();
+            }}
+          >
+            核对关联
+          </button>
+          <p role="status">{tip}</p>
+        </>
+      )}
+    </div>
+  );
+}
+function WardTime({ joint }: { joint: boolean }) {
+  useBeat();
+  const start = joint ? "00:00" : c.time;
+  const minutes = (t: string) =>
+    Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const end = joint ? 450 : minutes(cases[i + 1]?.time || "24:00");
+  const elapsed = joint ? db.midnight?.elapsed : s.elapsed;
+  const minute =
+    joint && db.midnight?.complete
+      ? 450
+      : Math.min(end - 1, minutes(start) + Math.floor((elapsed || 0) / 60));
+  return (
+    <span className="shiftStamp" title="模拟班次时间，按当前病例累计">
+      <Moon /> {timeStr(minute)}　{joint ? "零点交接" : c.dept}
+    </span>
+  );
+}
 function Shell() {
+  const joint = path.startsWith("/shift");
   const clinical = tabs.some((a) => a[0] === path);
   return (
     <>
-      {path.startsWith("/shift") ? (
-        <Midnight
-          {...{
-            db,
-            path,
-            go,
-            persist,
-            render,
-            pop,
-            close,
-            download,
-            failed,
-            toggleTheme,
-          }}
-        />
+      {path === "/welcome" ? (
+        <Welcome />
       ) : (
         <>
           <header>
-            {logo()}
+            <button
+              className="home"
+              title="返回标题页"
+              onClick={() => go("/welcome")}
+            >
+              {logo()}
+            </button>
             <div className="hospitalName">
               <strong>明德医院</strong>
               <span>MINGDE HOSPITAL</span>
             </div>
-            <i /> <b>医生工作站</b>
+
             <span className="badge">教学模拟</span>
-            {db.logged && (
-              <button className="launchShift" onClick={() => go("/shift")}>
-                <Activity />
-                {db.midnight?.complete
-                  ? "联班复盘"
-                  : db.midnight?.start
-                    ? "继续联班"
-                    : "零点交接"}{" "}
-                <b>2.0</b>
-              </button>
-            )}
-            <div className="grow scenery">
-              <Skyline />
-            </div>
-            <button
-              title="切换工作站配色"
-              className="theme"
-              onClick={toggleTheme}
-            >
+            <div className="grow" />
+            <WardTime joint={joint} />
+            <button className="theme" onClick={toggleTheme}>
               {db.night ? <Sun /> : <Moon />}
               {db.night ? "日间" : "夜间"}
             </button>
-            <Clock />
-            <span className="shiftStamp">夜班　{c.time}</span>
-            <i />
-            <button onClick={() => go("/chapters")}>
-              <Hospital />
-              {c.dept}
-              <ChevronDown />
-            </button>
-            <i />
+            {db.logged && (
+              <button
+                className="foldBtn"
+                onClick={() => {
+                  db.fold = !db.fold;
+                  render();
+                }}
+              >
+                <ClipboardList />
+                {db.fold ? "展开侧栏" : "收起侧栏"}
+              </button>
+            )}
             <button
               aria-label={db.name + " · " + db.role}
               className="userLogin"
@@ -1024,98 +1275,133 @@ function Shell() {
               <ChevronDown />
             </button>
           </header>
-          <nav>
-            {nav.map(([u, t, I]) => (
-              <button
-                key={u}
-                className={
-                  (clinical ? u === "/workstation" : path === u) ? "active" : ""
-                }
-                onClick={() => go(u)}
-              >
-                <I />
-                {t}
-                {u === "/messages" &&
-                  db.read.filter((r: string) => r.startsWith(i + "-")).length <
-                    6 && (
-                    <sup>
-                      {6 -
-                        db.read.filter((r: string) => r.startsWith(i + "-"))
-                          .length}
-                    </sup>
-                  )}
-              </button>
-            ))}
-            <div className="grow" />
-            <button onClick={() => go("/chapters")}>
-              <BookOpen />
-              科室与章节
-              <ChevronDown />
-            </button>
-          </nav>
-          {db.logged && <CompactBar />}
-          <main className={db.logged ? "" : "locked"}>
-            {db.logged && <Left />}
-            <article key={route + i}>
-              {clinical ? (
-                <>
-                  <div className="patient">
-                    <div className="person">
-                      <UserRound size={28} />
-                    </div>
-                    <strong>{c.name}</strong>
-                    {c.sex}　{c.age} 岁<i />
-                    <span>
-                      床号　<b>{c.bed} 床</b>
-                    </span>
-                    <span>
-                      住院号　<b>260518{c.bed}</b>
-                    </span>
-                    <span>
-                      科室　<b>{c.dept}</b>
-                    </span>
-                    <div className="grow" />
-                    <span className="alert">{status(i)}</span>
-                  </div>
-                  <div className="tabs">
-                    {tabs.map(([u, t, I]) => (
-                      <button
-                        key={u}
-                        className={path === u ? "active" : ""}
-                        onClick={() => go(base + u)}
-                      >
-                        <I />
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                </>
+          <div className={"deskFrame " + (db.fold ? "fold" : "")}>
+            {db.logged && (
+              <nav>
+                {nav.map(([u, t, I]) => (
+                  <button
+                    key={u}
+                    className={
+                      (clinical ? u === "/workstation" : path === u)
+                        ? "active"
+                        : ""
+                    }
+                    onClick={() => go(u)}
+                  >
+                    <I />
+                    <span>{t}</span>
+                    {u === "/messages" &&
+                      db.read.filter((r: string) => r.startsWith(i + "-"))
+                        .length < 6 && (
+                        <sup>
+                          {6 -
+                            db.read.filter((r: string) => r.startsWith(i + "-"))
+                              .length}
+                        </sup>
+                      )}
+                  </button>
+                ))}
+                <button
+                  className={joint ? "active" : ""}
+                  onClick={() => go("/shift")}
+                >
+                  <Activity />
+                  零点交接
+                </button>
+                <button
+                  className={path === "/chapters" ? "active" : ""}
+                  onClick={() => go("/chapters")}
+                >
+                  <BookOpen />
+                  科室与章节
+                </button>
+              </nav>
+            )}
+            <div className="deskWork">
+              {joint ? (
+                <Midnight
+                  {...{
+                    db,
+                    path,
+                    go,
+                    persist,
+                    render,
+                    pop,
+                    close,
+                    download,
+                    failed,
+                    toggleTheme,
+                  }}
+                />
               ) : (
-                <div className="bar">
-                  {db.logged && (
-                    <button onClick={() => go(base + "/chart")}>
-                      <ArrowLeft />
-                      返回病历
-                    </button>
-                  )}
-                  　
-                  {nav.find((a) => a[0] === path)?.[1] ||
-                    (path === "/login" ? "值班登录" : "科室与章节")}
-                </div>
+                <>
+                  {db.logged && <CompactBar />}
+                  <main className={db.logged ? "" : "locked"}>
+                    {db.logged && <Left />}
+                    <article key={route + i}>
+                      {clinical ? (
+                        <>
+                          <div className="patient">
+                            <div className="person">
+                              <UserRound size={28} />
+                            </div>
+                            <strong>{c.name}</strong>
+                            {c.sex}　{c.age} 岁<i />
+                            <span>
+                              床号　<b>{c.bed} 床</b>
+                            </span>
+                            <span>
+                              住院号　<b>260518{c.bed}</b>
+                            </span>
+                            <span>
+                              科室　<b>{c.dept}</b>
+                            </span>
+                            <div className="grow" />
+                            <span className="alert">{status(i)}</span>
+                          </div>
+                          <div className="tabs">
+                            {tabs.map(([u, t, I]) => (
+                              <button
+                                key={u}
+                                className={path === u ? "active" : ""}
+                                onClick={() => go(base + u)}
+                              >
+                                <I />
+                                {t}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="bar">
+                          {db.logged && (
+                            <button onClick={() => go(base + "/chart")}>
+                              <ArrowLeft />
+                              返回病历
+                            </button>
+                          )}
+                          　
+                          {nav.find((a) => a[0] === path)?.[1] ||
+                            (path === "/login" ? "值班登录" : "科室与章节")}
+                        </div>
+                      )}
+                      <div className="scroll">
+                        <Page />
+                      </div>
+                      {clinical && <Actions />}
+                    </article>
+                    {db.logged && <Right />}
+                  </main>
+                </>
               )}
-              <div className="scroll">
-                <Page />
-              </div>
-              {clinical && <Actions />}
-            </article>
-            {db.logged && <Right />}
-          </main>
+            </div>
+          </div>
           <footer>
             <span className={failed ? "red" : "green"}>
               ●　{failed ? "存储失败，请检查浏览器权限" : "本地模式"}
             </span>
             <i />
-            今晚谁值班？　v2.0
+            今晚谁值班？　v3.0
             <div className="grow" />
             虚构病例 · 内容待医学审核 · 仅供教学模拟，禁止用于诊疗
             <i />
@@ -1773,6 +2059,15 @@ function Handover() {
       <h2>
         夜班交接簿 · {c.bed} 床 {c.name}
       </h2>
+      {s.pair && (
+        <details open>
+          <summary>交班依据 · 已关联证据</summary>
+          <p>
+            {parts[s.pair[0]]}　{quote(s.pair[0])}
+          </p>
+          <p>检验　{c.labs[s.pair[1]].join(" ")}</p>
+        </details>
+      )}
       {previous && (
         <details>
           <summary>上一次交班 · {previous.by}</summary>

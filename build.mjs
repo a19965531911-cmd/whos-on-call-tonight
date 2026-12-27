@@ -48,7 +48,7 @@ const result = await build({
 });
 fs.writeFileSync(
   "index.html",
-  '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今晚谁值班？ 2.0 · 明德医院</title><style>' +
+  '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>今晚谁值班？ 3.0 · 明德医院</title><style>' +
     fonts +
     fs.readFileSync("style.css", "utf8") +
     fs.readFileSync("midnight.css", "utf8") +

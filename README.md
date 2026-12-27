@@ -3,14 +3,22 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/#/shift">▶ 试玩 2.0 · 零点交接</a></strong>
- 　·　<a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/">经典工作站</a>
+  <strong><a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/">▶ 试玩 3.0 · 今晚谁值班？</a></strong>
+ 　·　<a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/#/shift">零点交接</a>
  　·　<a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/#/patients/06/chart">直接接诊 06 床</a>
  　·　<a href="docs/index.html">下载离线版</a>
  　·　<a href="GUIDE.md">值班手册</a>
 </p>
 
-<p align="center"><sub>v2.0　｜　12 个虚构病例　·　3 种值班节奏　·　日间与夜间界面　·　本地存档</sub></p>
+<p align="center"><sub>v3.0　｜　12 个虚构病例　·　3 种值班节奏　·　日间与夜间界面　·　本地存档</sub></p>
+
+## 19:55　交班前五分钟
+
+窗外的病房陆续亮灯。护士站送来两管血样，一张交班单上却写着一个可疑的预测值。你需要找到给药记录，核对采血时间，再决定是否退回这条模拟医嘱。
+
+**按 E 打开证据夹。** 把病历里的一段话和报告中的一行数据放在一起。核对通过后，这组证据会出现在交班簿里。想自己推理，可以收起右栏。卡住时，展开「调查进度」就能跳回缺少记录的页面。
+
+从左上角的院徽返回标题页，下一次「继续值班」会带你回到上次的病床或联班页面。
 
 ## 00:00　零点交接
 

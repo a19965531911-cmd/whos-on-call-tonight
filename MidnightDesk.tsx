@@ -303,6 +303,7 @@ export function Midnight({
       run.elapsed += gap;
       if (Math.floor(run.elapsed) !== v) {
         if (Math.floor(run.elapsed) % 5 === 0) persist();
+        window.dispatchEvent(new Event("duty-tick"));
         beat((n) => n + 1);
       }
     }, 250);
@@ -1018,20 +1019,8 @@ export function Midnight({
   }
   return (
     <div className="mid">
-      <header>
-        <button onClick={() => go("/workstation")}>
-          <ArrowLeft />
-          医生工作站
-        </button>
-        <i />
-        <Hospital />
-        <strong>明德医院</strong>
-        <b>零点交接</b>
-        <span className="badge">教学模拟</span>
-        <div className="grow" />
-        <button onClick={toggleTheme}>
-          {db.night ? <Sun /> : <Moon />}配色
-        </button>
+      <div className="mBar">
+        {" "}
         <button
           onClick={() =>
             pop(
@@ -1057,8 +1046,6 @@ export function Midnight({
         >
           值班说明
         </button>
-      </header>
-      <div className="mBar">
         <button
           className={idx < 0 && !now[2] ? "focus" : ""}
           onClick={() => nav("")}
@@ -1232,10 +1219,6 @@ export function Midnight({
             </div>
           ))}
         </div>
-      </div>
-      <div className="mFoot">
-        <span>{failed ? "保存失败，请检查空间" : "本机存档 · 自动保存"}</span>
-        <span>明德医院　v2.0　/　虚构病例 · 待医学审核 · 禁止用于诊疗</span>
       </div>
       {run.pause && run.start && !run.complete && (
         <div className="pauseCover">
