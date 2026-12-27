@@ -10,8 +10,35 @@ const { chromium } = require("playwright"),
     let click = async (t) => p.getByText(t, { exact: true }).first().click(),
       btn = async (t) => p.getByRole("button", { name: t }).first().click();
     await p.screenshot({ path: "screen.png" });
+    await btn("摘录现病史");
+    await p.keyboard.press("e");
+    await p.getByPlaceholder(/记录推理/).fill("验证自动保存");
+    await btn("关闭");
     await btn("提取线索");
     await btn("查看检验报告");
+    await btn("暂停计时");
+    await p.reload();
+    await btn("继续计时");
+    await p.locator(".right .pager").click();
+    await btn("30 秒后提醒");
+    await p.getByText(/提醒倒计时/).waitFor();
+    await p.locator(".right .pager").click();
+    await btn("17:00 和 19:30");
+    await btn("重新回复");
+    await btn("14:00 和 17:00");
+    await btn("继续值班");
+    await btn("夜间");
+    await p.keyboard.press("e");
+    require("node:assert").equal(
+      await p.getByPlaceholder(/记录推理/).inputValue(),
+      "验证自动保存",
+    );
+    await btn("追加到交班备注");
+    await p.screenshot({ path: "night.png" });
+    await btn("日间");
+    await p.getByLabel("计时模式").selectOption("自由");
+    await p.getByLabel("计时模式").selectOption("冲刺");
+    await p.locator("tbody tr").first().locator("td").last().click();
     let check = p.locator("article input[type=checkbox]");
     await check.nth(0).check();
     await check.nth(1).check();
@@ -147,7 +174,7 @@ const { chromium } = require("playwright"),
       for (let j = 1; j < vals.length; j++)
         await fields.nth(j).selectOption(vals[j]);
       await p.locator("article input[type=radio]").nth(act).check();
-      await p.locator(".actions button").click();
+      await p.locator(".actions .primary").click();
       await btn("查看会诊消息");
       await p.reload();
       await p
@@ -158,11 +185,11 @@ const { chromium } = require("playwright"),
       await btn("查看关联记录");
       await p.reload();
       await check.nth(delta[0]).check();
-      await p.locator(".actions button").click();
+      await p.locator(".actions .primary").click();
       await btn("返回修改");
       for (let j of delta.slice(1)) await check.nth(j).check();
       if (bed === "08") await p.screenshot({ path: "integrated.png" });
-      await p.locator(".actions button").click();
+      await p.locator(".actions .primary").click();
       await btn("填写交班");
       for (let j of quiz)
         await p
@@ -217,6 +244,35 @@ const { chromium } = require("playwright"),
     await btn("登录工作站");
     await btn("苏同学");
     console.log("profile OK");
+    await p.locator(".bed").first().click();
+    await p.locator("nav").getByText("交班记录").click();
+    await btn("重新值班");
+    await btn("开始新一轮");
+    await p.reload();
+    await p.getByText("提取线索并接诊").waitFor();
+    await p.locator("nav").getByText("交班记录").click();
+    await p.getByText(/上一次交班/).click();
+    await p.getByText("验证自动保存").waitFor();
+    await p.locator(".bed").nth(1).click();
+    await p.getByText(/02 床 · 复印/).waitFor();
+    console.log("replay and previous handover OK");
+    p = await b.newPage();
+    p.setDefaultTimeout(6000);
+    await p.clock.install();
+    await p.goto(
+      pathToFileURL(process.cwd() + "/index.html").href + "#/patients/06/chart",
+    );
+    await p.setViewportSize({ width: 1003, height: 889 });
+    await btn("提取线索");
+    await btn("查看检验报告");
+    await p.getByLabel("计时模式").selectOption("冲刺");
+    await p.clock.runFor(301000);
+    await p.getByText(/王主任已到/).waitFor();
+    await btn("夜间");
+    await p.screenshot({ path: "late.png" });
+    await p.locator("tbody tr").first().locator("td").last().click();
+    await p.getByText("对照区 · 1 项").waitFor();
+    console.log("timers, calls, evidence, night mode OK");
   } finally {
     await b.close();
   }

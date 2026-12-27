@@ -23,7 +23,12 @@ export function record(db: any, i: number) {
   return (db.records[i] ??= { labs: [], values: {}, hints: 0, tries: 0 });
 }
 export function unlocked(db: any, i: number) {
-  return i === 0 || cases[i]?.bed === "06" || !!db.records[i - 1]?.done;
+  return (
+    i === 0 ||
+    cases[i]?.bed === "06" ||
+    !!db.records[i - 1]?.done ||
+    !!db.lastShift?.[i - 1]?.done
+  );
 }
 export function mark(db: any, id: string, ok: boolean, hint = 0) {
   let t = (db.stats[id] ??= { first: ok, errors: 0, streak: 0, hints: 0 });

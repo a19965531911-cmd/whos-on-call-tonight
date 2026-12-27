@@ -735,3 +735,534 @@ button:focus-visible {
 .field select {
   max-width: 95%;
 }
+header {
+  height: 62px;
+  background: linear-gradient(
+    104deg,
+    #08477f,
+    #0b5799 32%,
+    #164f83 67%,
+    #092f59
+  );
+  --pulse: #11548b;
+}
+.scenery {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  min-width: 0;
+}
+.skyline {
+  height: 100%;
+  flex: none;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 16%,
+    black 80%,
+    transparent
+  );
+}
+.theme {
+  background: #11345860;
+  border: 1px solid #92c3ea66;
+  font-size: 13px;
+}
+.theme + svg {
+  margin-left: 6px;
+}
+.right .sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+}
+.duty {
+  background: #113457;
+  color: #e3f1ff;
+  padding: 12px 13px;
+}
+.dutyRow,
+.pager,
+.shiftTools,
+.labTray > div,
+.caller,
+.incoming {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dutyRow {
+  font-size: 13px;
+  white-space: nowrap;
+  gap: 5px;
+}
+.dutyRow b {
+  font:
+    bold 21px Consolas,
+    monospace;
+  color: #6df1c6;
+  margin-left: auto;
+}
+.dutyRow select,
+.dutyRow button {
+  color: white;
+  font-size: 12px;
+  background: #244b71;
+  border: 1px solid #497198;
+  padding: 4px 3px;
+  cursor: pointer;
+}
+.dutyRow button:hover {
+  background: #397097;
+}
+.dutyRow button svg {
+  height: 15px;
+}
+.dutyRow > svg {
+  color: #81ccf7;
+}
+.timerTrack {
+  height: 3px;
+  background: #345678;
+  margin-top: 10px;
+}
+.timerTrack div {
+  height: 100%;
+  background: #4bddb9;
+}
+.urgent {
+  background: #722e2b;
+}
+.urgent b {
+  color: #ffdf93;
+}
+.urgent .timerTrack div {
+  background: #ffd18a;
+}
+.warningLine {
+  font-size: 12px;
+  color: #fff5d6;
+  margin-top: 6px;
+}
+.pager {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 0;
+  background: #eff7fe;
+  color: #22577e;
+  justify-content: flex-start;
+  text-align: left;
+  border-bottom: 1px solid #c6dbec;
+  font-size: 13px;
+}
+.pager svg:last-child {
+  margin-left: auto;
+}
+.pager.ring {
+  background: #fff1cc;
+  color: #974708;
+  border-bottom-color: #f4cf81;
+  font-weight: bold;
+}
+.ring svg:first-child {
+  animation: ring 2.5s ease-in-out 3;
+}
+@keyframes ring {
+  5%,
+  15% {
+    transform: rotate(-18deg);
+  }
+  10%,
+  20% {
+    transform: rotate(20deg);
+  }
+  25% {
+    transform: none;
+  }
+}
+.right section {
+  padding: 12px;
+}
+.right .step {
+  padding: 7px 9px;
+  position: relative;
+}
+.step svg:first-child {
+  width: 15px;
+}
+.step.selected {
+  border-left: 3px solid #0876ca;
+  padding-left: 6px;
+}
+.shiftTools {
+  margin-top: 8px;
+  gap: 5px;
+}
+.shiftTools button,
+.openBook {
+  border: 1px solid #c8dced;
+  background: #f6fbff;
+  color: #1264a1;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.shiftTools button {
+  flex: 1;
+  padding: 7px 2px;
+  gap: 4px;
+}
+.shiftTools b {
+  color: #0774b9;
+}
+.hint {
+  margin-top: 7px;
+  padding: 7px;
+}
+.right .msg {
+  padding: 12px;
+}
+.msg label {
+  font-size: 13px;
+}
+.bed {
+  padding: 10px 11px;
+}
+.bed:not(.chosen):has(> small[class=""]) {
+  background: #f6f8fb;
+  color: #6d7b8a;
+}
+.bed:not(.chosen):has(> small[class=""]):hover {
+  background: #eef4fb;
+}
+.actions {
+  padding: 10px 13px;
+  gap: 10px;
+}
+.actionTip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #5b738b;
+}
+.paper {
+  padding: 21px 5.6%;
+}
+.paper .lineNote {
+  position: relative;
+  margin: 9px 0;
+  line-height: 1.8;
+}
+.pin {
+  position: absolute;
+  right: 100%;
+  top: 0;
+  padding: 5px;
+  color: #809bb4;
+}
+.pin svg {
+  width: 15px;
+  height: 17px;
+}
+.marked {
+  background: #fff3be;
+  box-shadow: 0 0 0 3px #fff3be;
+}
+button[aria-pressed="true"] svg {
+  fill: #efad16;
+  color: #af7300;
+}
+.vitals svg {
+  vertical-align: middle;
+  margin-right: 3px;
+  color: #1975b6;
+}
+.vitals > div:nth-child(2) svg {
+  color: #ce4355;
+}
+.vitals > div:nth-child(3) svg {
+  color: #0e937c;
+}
+.paper .note button {
+  padding: 0;
+  vertical-align: middle;
+  color: inherit;
+}
+.paper .note {
+  border-left: 3px solid #efb43c;
+}
+.incoming {
+  padding: 8px;
+  background: #fff4d8;
+  color: #964d01;
+  font-size: 13px;
+}
+.caller {
+  align-items: flex-start;
+  margin: 0 0 14px;
+}
+.caller b {
+  white-space: nowrap;
+}
+.response {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  border: 1px solid #bfd5e6;
+  margin: 8px 0;
+  padding: 12px;
+}
+.evidenceList {
+  max-height: 38vh;
+  overflow: auto;
+  margin-bottom: 10px;
+}
+.evidenceList p {
+  border-left: 3px solid #56a8dc;
+  padding: 4px 9px;
+  background: #f2f7fc;
+  font-size: 13px;
+}
+.selectable {
+  cursor: pointer;
+}
+.selectable:has(input:checked) {
+  background: #e3f6f0;
+  box-shadow: inset 3px 0 #0da17d;
+}
+.labTray,
+.recap {
+  border: 1px solid #cbdde9;
+  background: #f5faff;
+  padding: 14px;
+  margin: 14px 0;
+}
+.labTray > div {
+  border-top: 1px dashed #bed2e4;
+  padding: 10px 0 0;
+  margin-top: 10px;
+}
+.labTray > div b {
+  margin-left: auto;
+  font:
+    bold 16px Consolas,
+    Arial;
+}
+.labTray > div span {
+  font-family: Consolas;
+  color: #1772ae;
+}
+.night {
+  background: #0b1725;
+  color: #dce8f4;
+  --blue: #78c8ff;
+  --line: #324860;
+  color-scheme: dark;
+}
+.night
+  :is(
+    nav,
+    aside,
+    article,
+    [role="dialog"],
+    input,
+    select,
+    textarea,
+    .paper,
+    .right .sticky
+  ) {
+  background: #142539;
+  color: #deebfa;
+  border-color: #374d63;
+}
+.night
+  :is(
+    .bar,
+    .patient,
+    footer,
+    .vitals,
+    .labTray,
+    .recap,
+    .evidenceList p,
+    th,
+    tr:nth-child(even),
+    .shiftTools button,
+    .openBook,
+    .pager:not(.ring),
+    .duty
+  ) {
+  background: #1b334c;
+  color: #d7edff;
+  border-color: #36506a;
+}
+.night .tabs + .scroll:has(.paper) {
+  background: #0c1928;
+}
+.night .paper {
+  background: #192d40;
+  --pulse: #192d40;
+}
+.night
+  :is(button:not(.primary, .hint, .on, .ring), summary, .patient b, .vitals b) {
+  color: #cee6fa;
+}
+.night :is(.bed, .msg, .vitals > div, .meta, .response, .search) {
+  border-color: #344e66;
+}
+.night
+  :is(
+    small,
+    .patient span,
+    .step:not(.selected, .green),
+    .bed label,
+    .msg label,
+    .actionTip,
+    fieldset:disabled
+  ) {
+  color: #a9c2d7;
+}
+.night :is(.letter, a, .labTray > div span, .vitals svg, .shiftTools b) {
+  color: #86d4ff;
+}
+.night .orange {
+  color: #ffc474;
+}
+.night .green {
+  color: #62e7b7;
+}
+.night .red {
+  color: #ff948b;
+}
+.night .bed:not(.chosen):has(> small[class=""]) {
+  background: #102033;
+  color: #90a6bd;
+}
+.night
+  :is(
+    .selected,
+    .active,
+    .chosen,
+    button:hover,
+    summary:hover,
+    tr:hover,
+    .bed > b
+  ) {
+  background: #224869;
+  color: #e4f6ff;
+}
+.night :is(.primary, .on, .chosen b) {
+  background: #0969b6;
+  color: white;
+}
+.night .primary:hover {
+  background: #1284d7;
+}
+.night :is(.note, .hint, .alert, .marked, .ring, .incoming) {
+  background: #47391f;
+  color: #ffdc91;
+  border-color: #967038;
+}
+.night .marked {
+  box-shadow: 0 0 0 3px #47391f;
+}
+.night .selectable:has(input:checked) {
+  background: #17463e;
+}
+@media (max-width: 1300px) {
+  .duty {
+    padding: 10px 8px;
+  }
+  .dutyRow > svg {
+    display: none;
+  }
+  .right section {
+    padding: 10px;
+  }
+  .paper {
+    padding: 18px 5%;
+  }
+}
+@media (max-width: 1120px) {
+  .dutyRow b {
+    font-size: 18px;
+  }
+  .dutyRow {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .dutyRow select {
+    max-width: 51px;
+  }
+  .shiftTools button {
+    font-size: 12px;
+  }
+  .theme + svg {
+    display: none;
+  }
+  .actions {
+    gap: 5px;
+    padding: 8px;
+  }
+  .actions .openBook {
+    padding: 7px;
+  }
+  .right section {
+    padding: 8px;
+  }
+  .paper {
+    padding: 16px 5.5%;
+  }
+  .pin {
+    padding: 5px 3px;
+  }
+  .right .blue {
+    display: flex;
+    flex-direction: column;
+  }
+  .pager {
+    padding: 9px 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring svg:first-child {
+    animation: none;
+  }
+}
+.pager b {
+  font: 600 13px Consolas;
+  margin-left: auto;
+}
+.pager b + svg {
+  margin-left: 0;
+}
+.bed > small svg {
+  height: 13px;
+  width: 13px;
+  vertical-align: middle;
+}
+.paper .note b {
+  margin-right: 8px;
+}
+@media (max-width: 1120px) {
+  .pager {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .pager svg:last-child {
+    display: none;
+  }
+  .bed > small svg {
+    display: none;
+  }
+}
+.night .duty.urgent {
+  background: #652e2a;
+}
+.bed > small {
+  white-space: nowrap;
+}
+.night .warningLine {
+  color: #ffe4b7;
+}

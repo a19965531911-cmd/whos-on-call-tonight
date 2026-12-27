@@ -2,6 +2,15 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
+  Pause,
+  Play,
+  PhoneCall,
+  CircleHelp,
+  Sun,
+  BookmarkCheck,
+  Thermometer,
+  Wind,
+  Gauge,
   Monitor,
   Users,
   BookOpen,
@@ -46,7 +55,7 @@ import {
 } from "lucide-react";
 import Papa from "papaparse";
 import { cases, chapters, dictionary } from "./data";
-import { messages, cast } from "./story";
+import { messages, cast, calls } from "./story";
 import {
   blank,
   key,
@@ -74,6 +83,406 @@ const go = (url: string) => {
   if (location.hash === "#" + url) render();
   else location.hash = url;
 };
+// 每床单独累计前台操作时间，不用系统时间推算离线时长。
+function limit() {
+  return (c.links ? 480 : 300) * (db.pace === "冲刺" ? 0.6 : 1);
+}
+function timeStr(n: number) {
+  n = Math.max(0, Math.floor(n));
+  return (
+    String(Math.floor(n / 60)).padStart(2, "0") +
+    ":" +
+    String(n % 60).padStart(2, "0")
+  );
+}
+function activeClock() {
+  return (
+    db.logged &&
+    s?.chart &&
+    !s.done &&
+    !db.paused &&
+    !document.hidden &&
+    !["/admin/content", "/learning", "/login", "/chapters"].includes(path)
+  );
+}
+function persist() {
+  try {
+    localStorage.setItem(key, JSON.stringify(db));
+    failed = false;
+  } catch {
+    failed = true;
+  }
+}
+let lastTick = performance.now();
+function tick() {
+  const now = performance.now(),
+    dt = Math.min(2, (now - lastTick) / 1000);
+  lastTick = now;
+  if (!activeClock()) return;
+  const before = Math.floor(s.elapsed || 0);
+  s.elapsed = (s.elapsed || 0) + dt;
+  if (Math.floor(s.elapsed) !== before) {
+    if (Math.floor(s.elapsed) % 5 === 0) persist();
+    window.dispatchEvent(new Event("duty-tick"));
+  }
+}
+setInterval(tick, 250);
+document.addEventListener("visibilitychange", () => {
+  lastTick = performance.now();
+  persist();
+  window.dispatchEvent(new Event("duty-tick"));
+});
+window.addEventListener("pagehide", persist);
+function useBeat() {
+  const [, set] = useState(0);
+  React.useEffect(() => {
+    const update = () => set((v) => v + 1);
+    window.addEventListener("duty-tick", update);
+    return () => window.removeEventListener("duty-tick", update);
+  }, []);
+}
+function Shift() {
+  useBeat();
+  const elapsed = Math.floor(s.elapsed || 0),
+    left = limit() - elapsed,
+    free = db.pace === "自由",
+    late = !free && left <= 0,
+    urgent = !free && left <= 60;
+  const status = s.done
+    ? "已交班"
+    : !s.chart
+      ? "接诊后开始"
+      : !activeClock()
+        ? "暂停中"
+        : free
+          ? "自由练习"
+          : late
+            ? "延时复核"
+            : urgent
+              ? "交班临近"
+              : "距交班目标";
+  return (
+    <div className={"duty " + (urgent && !s.done ? "urgent" : "")}>
+      <div className="dutyRow">
+        <Clock />
+        <span>{status}</span>
+        <b>
+          {s.done || free
+            ? timeStr(elapsed)
+            : late
+              ? "+" + timeStr(-left)
+              : timeStr(left)}
+        </b>
+        {!s.done && s.chart && (
+          <button
+            aria-label={db.paused ? "继续计时" : "暂停计时"}
+            title={db.paused ? "继续计时" : "暂停计时"}
+            onClick={() => {
+              db.paused = !db.paused;
+              render();
+            }}
+          >
+            {db.paused ? <Play /> : <Pause />}
+          </button>
+        )}
+        <select
+          aria-label="计时模式"
+          title="练习节奏，超时可继续"
+          value={db.pace || "标准"}
+          onChange={(e) => {
+            db.pace = e.target.value;
+            render();
+          }}
+        >
+          {["标准", "冲刺", "自由"].map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </div>
+      {!free && !s.done && (
+        <div className="timerTrack">
+          <div style={{ width: Math.max(0, (left / limit()) * 100) + "%" }} />
+        </div>
+      )}
+      {urgent && !s.done && (
+        <div role="status" className="warningLine">
+          {late
+            ? "王主任已到，继续复核即可。"
+            : "交班还剩不到一分钟，请核对证据。"}
+        </div>
+      )}
+    </div>
+  );
+}
+function Skyline() {
+  return (
+    <svg className="skyline" viewBox="0 0 380 62" aria-hidden>
+      <defs>
+        <pattern
+          width="9"
+          height="9"
+          id="windows"
+          patternUnits="userSpaceOnUse"
+        >
+          <path fill="#72c6ef" d="M2 2h4v3H2z" />
+        </pattern>
+      </defs>
+      <path fill="#93d7ee" d="M87 8a11 11 0 1 0 12 15A13 13 0 0 1 87 8" />
+      {[15, 57, 128, 155, 247, 299, 345].map((x, j) => (
+        <circle key={x} cx={x} cy={7 + ((j * 13) % 24)} r="1" fill="#aff4ff" />
+      ))}
+      {[17, 30, 20, 15, 29, 39, 48, 31, 24, 15, 31, 23, 17].map((h, j) => (
+        <g key={j} transform={"translate(" + j * 29 + " " + (62 - h) + ")"}>
+          <rect width="28" height={h} fill={j % 2 ? "#10447a" : "#0c365e"} />
+          <rect
+            x="3"
+            y={j === 6 ? 16 : 3}
+            width="22"
+            height={h - 5}
+            fill="url(#windows)"
+            opacity=".45"
+          />
+          <path fill="#ffdb92" d={"M7 " + (h - 10) + "h4v3H7z"} />
+          {j === 6 && (
+            <path fill="#bafffa" d="M12 3h4v4h4v4h-4v4h-4v-4H8V7h4z" />
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+function pins() {
+  return (s.pins || []) as number[];
+}
+const parts = ["主诉", "现病史", "既往史", "体格检查", "带教批注"];
+function quote(j: number) {
+  return [c.chief, c.history, c.past, c.exam, c.note][j];
+}
+function pin(j: number) {
+  s.pins = pins().includes(j) ? pins().filter((k) => k !== j) : [...pins(), j];
+  render();
+}
+function Evidence() {
+  const [text, set] = useState(s.scratch || "");
+  return (
+    <>
+      <div className="evidenceList">
+        {s.chart && (
+          <p>
+            <b>接诊</b>　{c.key}
+          </p>
+        )}
+        {pins().map((j) => (
+          <p key={j}>
+            <b>{parts[j]}</b>　{quote(j)}
+          </p>
+        ))}
+        {s.labs.map((j: number) => (
+          <p key={"lab" + j}>
+            <b>{s.lab ? "已核" : "待核"}</b>　{c.labs[j].join(" ")}
+          </p>
+        ))}
+        {s.history && (
+          <p>
+            <b>用药</b>　{c.old}
+          </p>
+        )}
+        {s.drug && (
+          <p>
+            <b>字典</b>　{s.linked?.join("、") || c.drug}
+          </p>
+        )}
+        {s.callDone && (
+          <p>
+            <b>回电</b>　{calls[c.bed].reply}
+          </p>
+        )}
+        {s.received && (
+          <p>
+            <b>会诊</b>　{c.update}
+          </p>
+        )}
+        {!s.chart && !pins().length && !s.labs.length && (
+          <p>点击病历段落旁的书签，可把原文固定在这里。</p>
+        )}
+      </div>
+      <textarea
+        maxLength={500}
+        rows={4}
+        value={text}
+        placeholder="记录推理、计算草稿或交班要点（自动保存）"
+        onChange={(e) => {
+          set(e.target.value);
+          s.scratch = e.target.value;
+          persist();
+        }}
+      />
+      <div className="row">
+        <button onClick={() => go(base + "/chart")}>回看入院记录</button>
+        <div className="grow" />
+        <button
+          className="primary"
+          disabled={!text.trim() || s.done}
+          onClick={() => {
+            s.memo = [s.memo, text].filter(Boolean).join("\n");
+            close();
+          }}
+        >
+          追加到交班备注
+        </button>
+      </div>
+    </>
+  );
+}
+function evidence() {
+  pop(c.bed + " 床 · " + c.name + "　证据夹", <Evidence />);
+}
+function respond() {
+  const call = calls[c.bed];
+  if (!call) return;
+  pop(
+    "护士站来电 · " + c.bed + " 床",
+    <>
+      <div className="caller">
+        <Avatar n={0} />
+        <b>李护士</b>
+        <span>{call.ask}</span>
+      </div>
+      {s.callDone ? (
+        <p className="green">✓ 已回电　{call.reply}</p>
+      ) : (
+        <>
+          {call.options.map((o: string, j: number) => (
+            <button
+              className="response"
+              key={o}
+              onClick={() => {
+                if (j !== call.ok) {
+                  s.missed = (s.missed || 0) + 1;
+                  pop(
+                    "李护士 · 请核对后再回电",
+                    <>
+                      <p>{call.retry}</p>
+                      <button onClick={respond}>重新回复</button>
+                      <button
+                        className="primary"
+                        onClick={() => go(base + call.page)}
+                      >
+                        查看原记录
+                      </button>
+                    </>,
+                  );
+                  return;
+                }
+                s.callDone = true;
+                s.callAt = Math.floor(s.elapsed || 0);
+                pop(
+                  "回电已记录",
+                  <>
+                    <p>{call.reply}</p>
+                    <p>回电内容已收入本床证据夹。</p>
+                    <button className="primary" onClick={close}>
+                      继续值班
+                    </button>
+                  </>,
+                );
+              }}
+            >
+              <Send />
+              {o}
+            </button>
+          ))}
+          <button
+            onClick={() => {
+              s.defer = (s.elapsed || 0) + 30;
+              close();
+            }}
+          >
+            30 秒后提醒
+          </button>
+          <button onClick={() => go(base + call.page)}>查看原记录</button>
+        </>
+      )}
+    </>,
+  );
+}
+function Pager() {
+  useBeat();
+  let call = calls[c.bed];
+  if (!call || s.done) return null;
+  const waiting = s.chart && !s.callDone && (s.defer || 0) <= (s.elapsed || 0);
+  return (
+    <button
+      onClick={s.chart ? respond : () => message(0)}
+      className={"pager " + (waiting ? "ring" : "")}
+    >
+      {s.callDone ? <CheckCircle2 /> : waiting ? <PhoneCall /> : <Bell />}
+      <span>
+        {s.callDone
+          ? "已回电 · 查看记录"
+          : !s.chart
+            ? "护士站 · 接诊简报"
+            : waiting
+              ? ((s.elapsed || 0) >= 90 && db.pace !== "自由"
+                  ? "再次呼叫 · "
+                  : "来电 · ") + call.title
+              : "提醒倒计时 " + timeStr(Math.ceil(s.defer - (s.elapsed || 0)))}
+      </span>
+      {waiting && db.pace !== "自由" && (
+        <b>
+          {(s.elapsed || 0) < 90
+            ? timeStr(90 - Math.floor(s.elapsed || 0))
+            : "待回电"}
+        </b>
+      )}
+      <ChevronRight />
+    </button>
+  );
+}
+function ShiftTools() {
+  return (
+    <div className="shiftTools">
+      <button onClick={evidence}>
+        <BookMarked />
+        证据夹{" "}
+        <b>
+          {pins().length +
+            s.labs.length +
+            (s.drug ? 1 : 0) +
+            (s.history ? 1 : 0) +
+            (s.received ? 1 : 0) +
+            (s.callDone ? 1 : 0) +
+            (s.chart ? 1 : 0)}
+        </b>
+      </button>
+      <button
+        onClick={() =>
+          pop(
+            "值班说明",
+            <>
+              <p>
+                阅读病历，点击书签摘录证据。按右侧任务核对报告、药物和医嘱，交班后开启下一床。
+              </p>
+              <p>
+                标准模式每床 5 分钟，综合病例 8 分钟。冲刺模式缩短至
+                60%，自由模式只计用时。离开标签页或查看学习档案时暂停。超时不扣分，可继续推理。
+              </p>
+              <p>
+                接诊后可回复护士站来电。90
+                秒后会再次呼叫，回电内容会收入证据夹。延后时按当前床的计时提醒。回电为选做任务。
+              </p>
+              <p>快捷键　E 证据夹　P 暂停或继续　Esc 关闭</p>
+            </>,
+          )
+        }
+      >
+        <CircleHelp />
+        值班说明
+      </button>
+    </div>
+  );
+}
+
 function render() {
   route = location.hash.slice(1).split("?")[0] || "/workstation";
   let m = route.match(/^\/patients\/(\d+)(?:\/(\w+))?$/);
@@ -108,12 +517,8 @@ function render() {
     s.selected ??= [];
   }
   if (path === "/history" && !c.links) s.history = true;
-  try {
-    localStorage.setItem(key, JSON.stringify(db));
-    failed = false;
-  } catch {
-    failed = true;
-  }
+  persist();
+  document.body.classList.toggle("night", !!db.night);
   root.render(<Shell />);
 }
 window.onhashchange = () => {
@@ -129,7 +534,22 @@ function close() {
   render();
 }
 window.onkeydown = (e) => {
-  if (e.key === "Escape") close();
+  if (e.key === "Escape") return close();
+  if (
+    e.repeat ||
+    modal ||
+    !db.logged ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    (e.target as HTMLElement).closest("input,textarea,select,[contenteditable]")
+  )
+    return;
+  if (e.key.toLowerCase() === "e") evidence();
+  if (e.key.toLowerCase() === "p" && s.chart && !s.done) {
+    db.paused = !db.paused;
+    render();
+  }
 };
 const nav: any[] = [
   ["/workstation", "医生工作站", Monitor],
@@ -272,7 +692,16 @@ function Left() {
                       : "orange"
                 }
               >
-                {status(j)}
+                {db.records[j]?.chart &&
+                !db.records[j]?.done &&
+                !db.records[j]?.callDone &&
+                j !== i ? (
+                  <>
+                    <PhoneCall /> 待回电
+                  </>
+                ) : (
+                  status(j)
+                )}
               </small>
             </button>
           ),
@@ -323,7 +752,11 @@ function Right() {
   let ms = messages(c, s),
     active = steps().findIndex((a) => !a[1]);
   return (
-    <aside>
+    <aside className="right">
+      <div className="sticky">
+        <Shift />
+        <Pager />
+      </div>
       <div className="bar">
         <ClipboardList />
         值班任务
@@ -349,6 +782,7 @@ function Right() {
             {active === j && <ChevronRight />}
           </button>
         ))}
+        <ShiftTools />
         <button className="hint" onClick={hint}>
           <Lightbulb />
           查看提示　{s.hints}/{c.hints.length}
@@ -417,8 +851,21 @@ function Shell() {
         <strong>明德医院</strong>
         <i /> <b>医生工作站</b>
         <span className="badge">教学模拟</span>
-        <div className="grow" />
-        <Moon />
+        <div className="grow scenery">
+          <Skyline />
+        </div>
+        <button
+          title="切换工作站配色"
+          className="theme"
+          onClick={() => {
+            db.night = !db.night;
+            render();
+          }}
+        >
+          {db.night ? <Sun /> : <Moon />}
+          {db.night ? "日间" : "夜间"}
+        </button>
+        <Clock />
         夜班　{c.time}
         <i />
         <button onClick={() => go("/chapters")}>
@@ -522,7 +969,7 @@ function Shell() {
           ●　{failed ? "存储失败，请检查浏览器权限" : "本地模式"}
         </span>
         <i />
-        今晚谁值班？　v1.1
+        今晚谁值班？　v1.2
         <div className="grow" />
         虚构病例 · 内容待医学审核 · 仅供教学模拟，禁止用于诊疗
         <i />
@@ -570,7 +1017,19 @@ function Chart() {
         ))}
       </div>
       {["主诉", "现病史", "既往史", "体格检查"].map((t, j) => (
-        <p key={t}>
+        <p
+          key={t}
+          className={"lineNote " + (pins().includes(j) ? "marked" : "")}
+        >
+          <button
+            aria-pressed={pins().includes(j)}
+            aria-label={"摘录" + t}
+            className="pin"
+            onClick={() => pin(j)}
+            title={"摘录" + t + "至证据夹"}
+          >
+            {pins().includes(j) ? <BookmarkCheck /> : <Bookmark />}
+          </button>
           <b>{t}：</b>
           {[c.chief, c.history, c.past, c.exam][j]}
         </p>
@@ -578,7 +1037,7 @@ function Chart() {
       <div className="vitals">
         {["体温 T", "脉搏 P", "呼吸 R", "血压 BP"].map((l, j) => (
           <div key={l}>
-            {l}
+            {React.createElement([Thermometer, HeartPulse, Wind, Gauge][j])} {l}
             <div>
               <b>{c.v[j]}</b> {["℃", "次/分", "次/分", "mmHg"][j]}
             </div>
@@ -587,7 +1046,14 @@ function Chart() {
       </div>
       <div className="note">
         <b>
-          <Bookmark /> 带教批注
+          <button
+            aria-pressed={pins().includes(4)}
+            title="摘录带教批注"
+            onClick={() => pin(4)}
+          >
+            {pins().includes(4) ? <BookmarkCheck /> : <Bookmark />}
+          </button>{" "}
+          带教批注
         </b>
         　{c.note}
       </div>
@@ -606,6 +1072,9 @@ function Actions() {
               "病历线索已记录",
               <>
                 <p>{c.key}</p>
+                <p className="incoming">
+                  <PhoneCall /> 李护士来电，右侧可回电或稍后处理。
+                </p>
                 <button className="primary" onClick={() => go(base + "/labs")}>
                   查看检验报告 <ArrowRight />
                 </button>
@@ -648,8 +1117,12 @@ function Actions() {
             ];
   return (
     <div className="actions">
-      <Bookmark />
-      {s.chart ? c.key : "阅读入院记录，提取本次值班线索"}
+      <button className="openBook" onClick={evidence} title="证据夹 (E)">
+        <BookMarked /> {pins().length ? pins().length + " 条摘录" : "证据夹"}
+      </button>
+      <span className="actionTip">
+        {s.chart ? c.key : "点击病历旁的书签摘录线索"}
+      </span>
       <div className="grow" />
       <button className="primary" onClick={click}>
         {label}
@@ -671,7 +1144,20 @@ function Table({ head, rows }: any) {
       </thead>
       <tbody>
         {rows.map((row: any[], k: number) => (
-          <tr key={k}>
+          <tr
+            key={k}
+            className={
+              React.isValidElement(row[0]) && row[0].type === "input"
+                ? "selectable"
+                : ""
+            }
+            onClick={(e) => {
+              if (e.target instanceof HTMLTableCellElement)
+                e.currentTarget
+                  .querySelector<HTMLInputElement>("input[type=checkbox]")
+                  ?.click();
+            }}
+          >
             {row.map((v, j) => (
               <td key={j}>{v}</td>
             ))}
@@ -707,7 +1193,35 @@ function Labs() {
           ...a,
         ])}
       />
-      {s.lab && <p className="green">✓ 已归档所选证据</p>}
+      <div className="labTray">
+        <b>
+          {s.lab ? "已归档" : "对照区"} · {s.labs.length} 项
+        </b>
+        　{!s.labs.length ? "点击报告行，将结果加入对照区" : null}
+        {c.labs.map(
+          (a: string[], j: number) =>
+            s.labs.includes(j) && (
+              <div key={j}>
+                <span>{a[0]}</span>
+                {a[1]}
+                <b>
+                  {a[2]} {a[3]}
+                </b>
+                {!s.lab && (
+                  <button
+                    aria-label={"移除" + a[0] + a[1]}
+                    onClick={() => {
+                      toggle("labs", j);
+                      render();
+                    }}
+                  >
+                    <X />
+                  </button>
+                )}
+              </div>
+            ),
+        )}
+      </div>
     </section>
   );
 }
@@ -1054,13 +1568,54 @@ function audit() {
     </>,
   );
 }
+function replay() {
+  pop(
+    "重新值班 · " + c.bed + " 床",
+    <>
+      <p>
+        本床将重新接诊并计时。上一次交班记录、已解锁床位和累计学习档案都会保留。
+      </p>
+      <button onClick={close}>取消</button>
+      <button
+        className="primary"
+        onClick={() => {
+          db.lastShift ??= {};
+          db.lastShift[i] = s;
+          delete db.records[i];
+          db.read = db.read.filter((r: string) => !r.startsWith(i + "-"));
+          listMode = 0;
+          filter = "";
+          go(base + "/chart");
+        }}
+      >
+        开始新一轮
+      </button>
+    </>,
+  );
+}
 function Handover() {
+  const previous = db.lastShift?.[i];
   let review = weak().find((a) => a.caseId !== c.bed);
   return (
     <section>
       <h2>
         夜班交接簿 · {c.bed} 床 {c.name}
       </h2>
+      {previous && (
+        <details>
+          <summary>上一次交班 · {previous.by}</summary>
+          <p>
+            {c.key}　{c.actions[previous.action]}
+          </p>
+          <p>{previous.memo || "未附加备注"}</p>
+          {previous.finishMode && (
+            <p>
+              {previous.finishMode} · {timeStr(previous.elapsed || 0)} · 提示{" "}
+              {previous.hints} 次
+            </p>
+          )}
+        </details>
+      )}
       {review && !s.done && (
         <details>
           <summary>陈药师复诊 · {review.tags.join("、")}（选做）</summary>
@@ -1100,6 +1655,8 @@ function Handover() {
               <Quiz
                 q={questions()[i]}
                 onPass={() => {
+                  s.finishMode = db.pace || "标准";
+                  s.target = limit();
                   s.done = true;
                   s.by = db.name;
                   render();
@@ -1112,6 +1669,30 @@ function Handover() {
               <p className="green">
                 交班完成 · {s.by}　{s.memo}
               </p>
+              {s.finishMode && (
+                <div className="recap">
+                  <h3>本床值班回顾</h3>
+                  <p>
+                    {s.finishMode}模式　用时 {timeStr(s.elapsed || 0)}　
+                    {s.finishMode === "自由"
+                      ? "自主练习"
+                      : (s.elapsed || 0) <= s.target
+                        ? "按时交班"
+                        : "延时完成"}
+                  </p>
+                  <p>
+                    摘录 {pins().length} 条　·　提示 {s.hints} 次　·　
+                    {s.callDone
+                      ? "于 " + timeStr(s.callAt) + " 回电"
+                      : "未回电（选做）"}
+                  </p>
+                </div>
+              )}
+              <button onClick={replay}>
+                <History />
+                重新值班
+              </button>
+              　
               {i + 1 < cases.length ? (
                 <button className="primary" onClick={() => pick(i + 1)}>
                   接诊下一床 <ArrowRight />
@@ -1258,6 +1839,7 @@ function Page() {
       return (
         <section>
           <h2>院内消息与会诊</h2>
+          {s.chart && !s.done && <Pager />}
           {s.initial && !s.pass && (
             <button className="primary" onClick={() => message(1)}>
               陈药师 · {s.received ? "回看补充会诊" : "签收补充会诊"}
