@@ -3,15 +3,36 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/">▶ 在线试玩</a></strong>
+  <strong><a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/#/shift">▶ 试玩 2.0 · 零点交接</a></strong>
+ 　·　<a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/">经典工作站</a>
  　·　<a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/#/patients/06/chart">直接接诊 06 床</a>
  　·　<a href="docs/index.html">下载离线版</a>
  　·　<a href="GUIDE.md">值班手册</a>
 </p>
 
-<p align="center"><sub>v1.2　｜　8 个虚构病例　·　3 种值班节奏　·　日间与夜间界面　·　本地存档</sub></p>
+<p align="center"><sub>v2.0　｜　12 个虚构病例　·　3 种值班节奏　·　日间与夜间界面　·　本地存档</sub></p>
 
-## 23:20　护士站来电
+## 00:00　零点交接
+
+> **王主任　·　总值班室**<br>
+> 信息科合并了两套药历。四条审核意见都过于武断，天亮前，替我把依据找回来。
+
+四个科室同时来电。你可以先签收最急的一份，也可以在不同科室之间来回查证。选药房还是护士站，会决定你拿到哪份回执、回答哪个追问。每一张纠错单都需要两条能相互印证的原始记录。
+
+[![零点交接调度台，点击楼层或队列可进入对应科室](media/midnight.png)](https://a19965531911-cmd.github.io/whos-on-call-tonight/#/shift)
+
+| 床号 | 科室 | 调度台记录 |
+| --- | --- | --- |
+| 09 | 呼吸内科 · 两个相同的剂量 | 同样的药量，两次检测为什么不同？ |
+| 10 | 心内科 · 隔开十二小时 | 错开时间，就能把警示划掉吗？ |
+| 11 | 神经内科 · 被划掉的成分 | 同一盒药拆成两行，算不算重复？ |
+| 12 | 感染科 · 同一格药盒 | 药都吃了，等于都吸收了吗？ |
+
+**标准联班 12 分钟，冲刺联班 7 分钟，自由模式不限时。** 四床共享时钟。迟回电要补签，超时仍可继续。点击词条，按因果顺序拼出三步机制。四床交班后还有一轮主任查房，完成后可导出包含时间线、个人备注和笔记定位的交班单。
+
+<kbd>1</kbd> – <kbd>4</kbd> 切换 09–12 床　　<kbd>P</kbd> 暂停　　<kbd>Esc</kbd> 回调度台
+
+## 经典工作站　·　23:20 护士站来电
 
 > **李护士　·　内分泌科，06 床**<br>
 > 餐盘回收表只写着已送达，实际进食量怎么记？
@@ -44,7 +65,7 @@
 **04　交班，再见到曾经答错的考点**<br>
 把推理草稿写进交班备注，回答王主任的查房提问。系统根据首次作答、错次、提示和复习间隔安排复习。上一床没弄懂的机制，可能在下一次药师会诊里重新出现。
 
-## 今晚的排班表
+## 经典工作站排班表
 
 第一次来，建议从 [01 床](https://a19965531911-cmd.github.io/whos-on-call-tonight/#/patients/01/chart) 熟悉工作站。想挑战多药联合推理，可以直接从 [06 床](https://a19965531911-cmd.github.io/whos-on-call-tonight/#/patients/06/chart) 开始。两条线路都按交班顺序解锁后续病例。
 
@@ -73,7 +94,7 @@
 
 ## 把工作站带到自己的电脑上
 
-- **直接玩**　用桌面浏览器打开[在线工作站](https://a19965531911-cmd.github.io/whos-on-call-tonight/)，无需注册。建议使用 1440 × 900 或更大的窗口。
+- **直接玩**　用浏览器打开[在线工作站](https://a19965531911-cmd.github.io/whos-on-call-tonight/)，无需注册。建议使用 1440 × 900 或更大的窗口。
 - **离线玩**　打开 [index.html 文件页](docs/index.html)，点击右上角的下载图标（Download raw file），保存后双击即可运行。基础流程无需联网或 AI 接口，外部参考资料需要联网。
 - **继续上次进度**　请使用同一浏览器和同一网址或文件路径。在线与离线存档独立，清理浏览器数据可能丢失进度。
 
@@ -103,14 +124,15 @@ npm test
 | 工作站界面、路由与交互 | [main.tsx](main.tsx) · [style.css](style.css) |
 | 章节、基础病例与综合会诊 | [data.ts](data.ts) · [integrated.ts](integrated.ts) |
 | 护士站来电与角色对话 | [story.ts](story.ts) |
+| 联班调度、会诊与复盘 | [MidnightDesk.tsx](MidnightDesk.tsx) · [midnight.ts](midnight.ts) · [midnight.css](midnight.css) |
 | 进度、解锁与复习算法 | [engine.ts](engine.ts) |
-| 单文件构建、浏览器测试与发布 | [build.mjs](build.mjs) · [test.cjs](test.cjs) · [publish.mjs](publish.mjs) |
+| 单文件构建、浏览器测试与发布 | [build.mjs](build.mjs) · [test.cjs](test.cjs) · [midnight-test.cjs](midnight-test.cjs) · [publish.mjs](publish.mjs) |
 
 普通克隆默认只在本地构建。更多细节见[源码与验证](GUIDE.md#源码与验证)及[发布方式](GUIDE.md#发布方式)。
 
 </details>
 
 > [!IMPORTANT]
-> **仅供教学模拟。** 明德医院、患者和事件均为虚构。01–05 床为原创练习，06–08 床依据复习资料改编。内置内容含 AI 生成材料，仍待医学审核，不属于真实历年试题。请勿录入真实患者信息，或将游戏内容用于临床诊疗、处方及用药决策。
+> **仅供教学模拟。** 明德医院、患者和事件均为虚构。01–05 床为原创练习，06–12 床依据复习资料改编。内置内容含 AI 生成材料，仍待医学审核，不属于真实历年试题。请勿录入真实患者信息，或将游戏内容用于临床诊疗、处方及用药决策。
 
 <p align="center"><strong><a href="https://a19965531911-cmd.github.io/whos-on-call-tonight/">接过交班本，开始今晚的第一床 →</a></strong></p>

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
@@ -53,6 +54,8 @@ import {
   LogOut,
   HeartPulse,
 } from "lucide-react";
+import { Midnight } from "./MidnightDesk";
+import { chapter2, followUps } from "./midnight";
 import Papa from "papaparse";
 import { cases, chapters, dictionary } from "./data";
 import { messages, cast, calls } from "./story";
@@ -98,6 +101,7 @@ function timeStr(n: number) {
 function activeClock() {
   return (
     db.logged &&
+    !path.startsWith("/shift") &&
     s?.chart &&
     !s.done &&
     !db.paused &&
@@ -163,6 +167,12 @@ function Shift() {
               : "距交班目标";
   return (
     <div className={"duty " + (urgent && !s.done ? "urgent" : "")}>
+      <div className="clockCap">
+        <span>夜班计时</span>
+        <svg viewBox="0 0 110 20" aria-hidden="true">
+          <path d="M0 11h30l5-4 6 4h6l4-10 6 18 5-8h6l6-5 7 5h29" />
+        </svg>
+      </div>
       <div className="dutyRow">
         <Clock />
         <span>{status}</span>
@@ -258,7 +268,50 @@ const parts = ["主诉", "现病史", "既往史", "体格检查", "带教批注
 function quote(j: number) {
   return [c.chief, c.history, c.past, c.exam, c.note][j];
 }
-function pin(j: number) {
+function fly(el: HTMLElement) {
+  if (window.matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const target = document.querySelector<HTMLElement>(".openBook");
+  if (!target) return;
+  const from = el.getBoundingClientRect(),
+    to = target.getBoundingClientRect();
+  if (to.top > innerHeight) return;
+  const dot = document.createElement("span");
+  dot.className = "tracePin";
+  dot.setAttribute("aria-hidden", "true");
+  dot.style.left = from.left + from.width / 2 + "px";
+  dot.style.top = from.top + "px";
+  document.body.appendChild(dot);
+  const dx = to.left + to.width / 2 - parseFloat(dot.style.left),
+    dy = to.top + to.height / 2 - from.top;
+  const anim = dot.animate(
+    [
+      { transform: "scale(.6)", opacity: 0 },
+      {
+        transform:
+          "translate(" + dx * 0.5 + "px," + (dy * 0.35 - 25) + "px) scale(1)",
+        opacity: 1,
+        offset: 0.37,
+      },
+      {
+        transform: "translate(" + dx + "px," + dy + "px) scale(.6)",
+        opacity: 0,
+      },
+    ],
+    { duration: 480, easing: "cubic-bezier(.2,.62,.33,1)" },
+  );
+  anim.onfinish = () => {
+    dot.remove();
+    target.animate(
+      [
+        { boxShadow: "0 0 0 3px #21abcf66" },
+        { boxShadow: "0 0 0 6px transparent" },
+      ],
+      { duration: 310 },
+    );
+  };
+}
+function pin(j: number, el: HTMLElement) {
+  if (!pins().includes(j)) fly(el);
   s.pins = pins().includes(j) ? pins().filter((k) => k !== j) : [...pins(), j];
   render();
 }
@@ -534,6 +587,14 @@ function close() {
   render();
 }
 window.onkeydown = (e) => {
+  if (path.startsWith("/shift")) {
+    if (e.key === "Escape" && modal) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      close();
+    }
+    return;
+  }
   if (e.key === "Escape") return close();
   if (
     e.repeat ||
@@ -842,143 +903,240 @@ function hint() {
     </>,
   );
 }
+function toggleTheme() {
+  const change = () => {
+    db.night = !db.night;
+    render();
+  };
+  if (
+    !document.startViewTransition ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    change();
+    return;
+  }
+  document
+    .startViewTransition(() => flushSync(change))
+    .finished.catch(() => {});
+}
+function CompactBar() {
+  useBeat();
+  return (
+    <div className="compactBar">
+      <button onClick={() => pop("患者列表", <Left />)}>
+        <Users />
+        {c.bed} 床
+      </button>
+      <button onClick={() => pop("值班安排", <Right />)}>
+        <ClipboardList />
+        任务 {steps().filter((a) => a[1]).length}/{steps().length}
+      </button>
+      <button onClick={evidence}>
+        <BookMarked />
+        证据
+      </button>
+      <button
+        onClick={() => {
+          if (!s.chart || s.done) return pop("值班安排", <Right />);
+          db.paused = !db.paused;
+          render();
+        }}
+      >
+        {db.paused ? <Play /> : <Clock />}
+        {timeStr(
+          s.done || db.pace === "自由"
+            ? s.elapsed || 0
+            : Math.abs(limit() - (s.elapsed || 0)),
+        )}
+      </button>
+    </div>
+  );
+}
 function Shell() {
   const clinical = tabs.some((a) => a[0] === path);
   return (
     <>
-      <header>
-        {logo()}
-        <strong>明德医院</strong>
-        <i /> <b>医生工作站</b>
-        <span className="badge">教学模拟</span>
-        <div className="grow scenery">
-          <Skyline />
-        </div>
-        <button
-          title="切换工作站配色"
-          className="theme"
-          onClick={() => {
-            db.night = !db.night;
-            render();
+      {path.startsWith("/shift") ? (
+        <Midnight
+          {...{
+            db,
+            path,
+            go,
+            persist,
+            render,
+            pop,
+            close,
+            download,
+            failed,
+            toggleTheme,
+          }}
+        />
+      ) : (
+        <>
+          <header>
+            {logo()}
+            <div className="hospitalName">
+              <strong>明德医院</strong>
+              <span>MINGDE HOSPITAL</span>
+            </div>
+            <i /> <b>医生工作站</b>
+            <span className="badge">教学模拟</span>
+            {db.logged && (
+              <button className="launchShift" onClick={() => go("/shift")}>
+                <Activity />
+                {db.midnight?.complete
+                  ? "联班复盘"
+                  : db.midnight?.start
+                    ? "继续联班"
+                    : "零点交接"}{" "}
+                <b>2.0</b>
+              </button>
+            )}
+            <div className="grow scenery">
+              <Skyline />
+            </div>
+            <button
+              title="切换工作站配色"
+              className="theme"
+              onClick={toggleTheme}
+            >
+              {db.night ? <Sun /> : <Moon />}
+              {db.night ? "日间" : "夜间"}
+            </button>
+            <Clock />
+            <span className="shiftStamp">夜班　{c.time}</span>
+            <i />
+            <button onClick={() => go("/chapters")}>
+              <Hospital />
+              {c.dept}
+              <ChevronDown />
+            </button>
+            <i />
+            <button
+              aria-label={db.name + " · " + db.role}
+              className="userLogin"
+              onClick={() => go("/login")}
+            >
+              <UserRound />
+              <span>
+                {db.name} · {db.role}
+              </span>
+              <ChevronDown />
+            </button>
+          </header>
+          <nav>
+            {nav.map(([u, t, I]) => (
+              <button
+                key={u}
+                className={
+                  (clinical ? u === "/workstation" : path === u) ? "active" : ""
+                }
+                onClick={() => go(u)}
+              >
+                <I />
+                {t}
+                {u === "/messages" &&
+                  db.read.filter((r: string) => r.startsWith(i + "-")).length <
+                    6 && (
+                    <sup>
+                      {6 -
+                        db.read.filter((r: string) => r.startsWith(i + "-"))
+                          .length}
+                    </sup>
+                  )}
+              </button>
+            ))}
+            <div className="grow" />
+            <button onClick={() => go("/chapters")}>
+              <BookOpen />
+              科室与章节
+              <ChevronDown />
+            </button>
+          </nav>
+          {db.logged && <CompactBar />}
+          <main className={db.logged ? "" : "locked"}>
+            {db.logged && <Left />}
+            <article key={route + i}>
+              {clinical ? (
+                <>
+                  <div className="patient">
+                    <div className="person">
+                      <UserRound size={28} />
+                    </div>
+                    <strong>{c.name}</strong>
+                    {c.sex}　{c.age} 岁<i />
+                    <span>
+                      床号　<b>{c.bed} 床</b>
+                    </span>
+                    <span>
+                      住院号　<b>260518{c.bed}</b>
+                    </span>
+                    <span>
+                      科室　<b>{c.dept}</b>
+                    </span>
+                    <div className="grow" />
+                    <span className="alert">{status(i)}</span>
+                  </div>
+                  <div className="tabs">
+                    {tabs.map(([u, t, I]) => (
+                      <button
+                        key={u}
+                        className={path === u ? "active" : ""}
+                        onClick={() => go(base + u)}
+                      >
+                        <I />
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="bar">
+                  {db.logged && (
+                    <button onClick={() => go(base + "/chart")}>
+                      <ArrowLeft />
+                      返回病历
+                    </button>
+                  )}
+                  　
+                  {nav.find((a) => a[0] === path)?.[1] ||
+                    (path === "/login" ? "值班登录" : "科室与章节")}
+                </div>
+              )}
+              <div className="scroll">
+                <Page />
+              </div>
+              {clinical && <Actions />}
+            </article>
+            {db.logged && <Right />}
+          </main>
+          <footer>
+            <span className={failed ? "red" : "green"}>
+              ●　{failed ? "存储失败，请检查浏览器权限" : "本地模式"}
+            </span>
+            <i />
+            今晚谁值班？　v2.0
+            <div className="grow" />
+            虚构病例 · 内容待医学审核 · 仅供教学模拟，禁止用于诊疗
+            <i />
+            <Save />
+            {failed ? "未保存" : "进度已保存"}
+          </footer>
+        </>
+      )}
+      {modal && (
+        <div
+          className="shade"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
           }}
         >
-          {db.night ? <Sun /> : <Moon />}
-          {db.night ? "日间" : "夜间"}
-        </button>
-        <Clock />
-        夜班　{c.time}
-        <i />
-        <button onClick={() => go("/chapters")}>
-          <Hospital />
-          {c.dept}
-          <ChevronDown />
-        </button>
-        <i />
-        <button onClick={() => go("/login")}>
-          <UserRound />
-          {db.name} · {db.role}
-          <ChevronDown />
-        </button>
-      </header>
-      <nav>
-        {nav.map(([u, t, I]) => (
-          <button
-            key={u}
-            className={
-              (clinical ? u === "/workstation" : path === u) ? "active" : ""
-            }
-            onClick={() => go(u)}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={modal.title}
+            key={modal.title}
           >
-            <I />
-            {t}
-            {u === "/messages" &&
-              db.read.filter((r: string) => r.startsWith(i + "-")).length <
-                6 && (
-                <sup>
-                  {6 -
-                    db.read.filter((r: string) => r.startsWith(i + "-")).length}
-                </sup>
-              )}
-          </button>
-        ))}
-        <div className="grow" />
-        <button onClick={() => go("/chapters")}>
-          <BookOpen />
-          科室与章节
-          <ChevronDown />
-        </button>
-      </nav>
-      <main className={db.logged ? "" : "locked"}>
-        {db.logged && <Left />}
-        <article key={route + i}>
-          {clinical ? (
-            <>
-              <div className="patient">
-                <div className="person">
-                  <UserRound size={28} />
-                </div>
-                <strong>{c.name}</strong>
-                {c.sex}　{c.age} 岁<i />
-                <span>
-                  床号　<b>{c.bed} 床</b>
-                </span>
-                <span>
-                  住院号　<b>260518{c.bed}</b>
-                </span>
-                <span>
-                  科室　<b>{c.dept}</b>
-                </span>
-                <div className="grow" />
-                <span className="alert">{status(i)}</span>
-              </div>
-              <div className="tabs">
-                {tabs.map(([u, t, I]) => (
-                  <button
-                    key={u}
-                    className={path === u ? "active" : ""}
-                    onClick={() => go(base + u)}
-                  >
-                    <I />
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="bar">
-              {db.logged && (
-                <button onClick={() => go(base + "/chart")}>
-                  <ArrowLeft />
-                  返回病历
-                </button>
-              )}
-              　
-              {nav.find((a) => a[0] === path)?.[1] ||
-                (path === "/login" ? "值班登录" : "科室与章节")}
-            </div>
-          )}
-          <div className="scroll">
-            <Page />
-          </div>
-          {clinical && <Actions />}
-        </article>
-        {db.logged && <Right />}
-      </main>
-      <footer>
-        <span className={failed ? "red" : "green"}>
-          ●　{failed ? "存储失败，请检查浏览器权限" : "本地模式"}
-        </span>
-        <i />
-        今晚谁值班？　v1.2
-        <div className="grow" />
-        虚构病例 · 内容待医学审核 · 仅供教学模拟，禁止用于诊疗
-        <i />
-        <Save />
-        {failed ? "未保存" : "进度已保存"}
-      </footer>
-      {modal && (
-        <div className="shade">
-          <div role="dialog">
             <div className="bar">
               <ShieldCheck />
               {modal.title}
@@ -996,8 +1154,12 @@ function Shell() {
 function Chart() {
   return (
     <div className="paper">
-      <div className="letter">{logo()} 明 德 医 院</div>
-      <h2>入 院 记 录</h2>
+      <div className="docCode" aria-hidden>
+        <span />
+        MD · 0518 · {c.bed}
+      </div>
+      <div className="letter">{logo()} 明德医院</div>
+      <h2>入院记录</h2>
       <div className="meta">
         <span>科别：{c.dept}</span>
         <span>病区：教学一病区</span>
@@ -1025,7 +1187,7 @@ function Chart() {
             aria-pressed={pins().includes(j)}
             aria-label={"摘录" + t}
             className="pin"
-            onClick={() => pin(j)}
+            onClick={(e) => pin(j, e.currentTarget)}
             title={"摘录" + t + "至证据夹"}
           >
             {pins().includes(j) ? <BookmarkCheck /> : <Bookmark />}
@@ -1049,7 +1211,7 @@ function Chart() {
           <button
             aria-pressed={pins().includes(4)}
             title="摘录带教批注"
-            onClick={() => pin(4)}
+            onClick={(e) => pin(4, e.currentTarget)}
           >
             {pins().includes(4) ? <BookmarkCheck /> : <Bookmark />}
           </button>{" "}
@@ -1134,37 +1296,39 @@ function Actions() {
 
 function Table({ head, rows }: any) {
   return (
-    <table>
-      <thead>
-        <tr>
-          {head.map((h: string, j: number) => (
-            <th key={j}>{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row: any[], k: number) => (
-          <tr
-            key={k}
-            className={
-              React.isValidElement(row[0]) && row[0].type === "input"
-                ? "selectable"
-                : ""
-            }
-            onClick={(e) => {
-              if (e.target instanceof HTMLTableCellElement)
-                e.currentTarget
-                  .querySelector<HTMLInputElement>("input[type=checkbox]")
-                  ?.click();
-            }}
-          >
-            {row.map((v, j) => (
-              <td key={j}>{v}</td>
+    <div className="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            {head.map((h: string, j: number) => (
+              <th key={j}>{h}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row: any[], k: number) => (
+            <tr
+              key={k}
+              className={
+                React.isValidElement(row[0]) && row[0].type === "input"
+                  ? "selectable"
+                  : ""
+              }
+              onClick={(e) => {
+                if (e.target instanceof HTMLTableCellElement)
+                  e.currentTarget
+                    .querySelector<HTMLInputElement>("input[type=checkbox]")
+                    ?.click();
+              }}
+            >
+              {row.map((v, j) => (
+                <td key={j}>{v}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 function Labs() {
@@ -1183,7 +1347,8 @@ function Labs() {
             aria-label={a[0] + a[1]}
             checked={s.labs.includes(j)}
             disabled={s.lab}
-            onChange={() => {
+            onChange={(e) => {
+              if (!s.labs.includes(j)) fly(e.currentTarget);
               s.labs = s.labs.includes(j)
                 ? s.labs.filter((x: number) => x !== j)
                 : [...s.labs, j];
@@ -1251,7 +1416,14 @@ function Pharmacy() {
         <div className="note">
           需关联 {c.links.length} 种实际用药　·　已关联{" "}
           {s.linked.join("、") || "无"}　
-          <button onClick={() => go("/pharmacy")}>显示全部</button>
+          <button
+            onClick={() => {
+              set("");
+              go("/pharmacy");
+            }}
+          >
+            显示全部
+          </button>
         </div>
       )}
       {[...dictionary]
@@ -1881,6 +2053,9 @@ function Page() {
     case "/chapters":
       return (
         <section>
+          <button className="primary" onClick={() => go("/shift")}>
+            09–12 床 · 零点交接 <ArrowRight />
+          </button>
           {chapters.map((a, j) => (
             <div className="entry" key={j}>
               <b>{a}</b>　
@@ -1950,6 +2125,11 @@ function Page() {
 function pool() {
   return [
     ...questions().filter((_, j) => unlocked(db, j)),
+    ...followUps.filter(
+      (_, j) =>
+        db.midnight?.tickets?.[j]?.done != null ||
+        db.stats["case" + (j + 8)]?.streak,
+    ),
     ...db.bank.filter((a: any) => a.status === "已审核" && a.type !== "资料"),
   ];
 }
@@ -1981,6 +2161,13 @@ function Learning() {
   return (
     <section>
       <h2>考点档案 · 主任查房</h2>
+      {db.midnight?.start && (
+        <button
+          onClick={() => go(db.midnight.complete ? "/shift/report" : "/shift")}
+        >
+          返回零点交接 <ArrowRight />
+        </button>
+      )}
       <select
         value={ch}
         onChange={(e) => {
@@ -1990,7 +2177,11 @@ function Learning() {
       >
         <option value="">全部章节</option>
         {Array.from(
-          new Set([...chapters, ...db.bank.map((a: any) => a.chapter)]),
+          new Set([
+            ...chapters,
+            chapter2,
+            ...db.bank.map((a: any) => a.chapter),
+          ]),
         ).map((t: any) => (
           <option key={t}>{t}</option>
         ))}
@@ -2086,7 +2277,9 @@ function parse(raw: string, csv: boolean) {
     rows = result.data;
   } else rows = JSON.parse(raw);
   if (!Array.isArray(rows) || !rows.length) throw Error("请提供非空数组");
-  let ids = new Set([...db.bank, ...questions()].map((a) => a.id));
+  let ids = new Set(
+    [...db.bank, ...questions(), ...followUps].map((a) => a.id),
+  );
   return rows.map((a: any, j: number) => {
     for (let k of ["tags", "options", "answer"])
       if (typeof a[k] === "string") a[k] = JSON.parse(a[k]);
@@ -2150,7 +2343,7 @@ function Admin() {
       <h2>教学资料与题库</h2>
       <p>
         正式库 {db.bank.filter((a: any) => a.status === "已审核").length}{" "}
-        条　/　试玩库 {cases.length} 条（内置只读）
+        条　/　试玩库 {cases.length + followUps.length} 条（内置只读）
       </p>
       <div className="note">
         仅导入脱敏资料。Word、PDF
@@ -2212,7 +2405,7 @@ function Admin() {
       >
         导出资料
       </button>
-      {[...db.bank, ...questions()].map((a, j) => (
+      {[...db.bank, ...questions(), ...followUps].map((a: any, j) => (
         <details key={a.id}>
           <summary>
             {a.id}　{a.zh}　{a.type}　{a.status}　{a.origin}

@@ -1,10 +1,10 @@
 {
   "name": "whos-on-call-tonight",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node build.mjs && node test.cjs",
+    "test": "node build.mjs && node test.cjs && node midnight-test.cjs",
     "build": "node build.mjs",
     "postbuild": "node publish.mjs",
     "check": "tsc --jsx react-jsx --noEmit --module esnext --target es2022 --moduleResolution bundler --skipLibCheck --strict false main.tsx"
@@ -26,6 +26,10 @@
     "typescript": "^7.1.2"
   },
   "devDependencies": {
-    "prettier": "^3.10.3"
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/noto-sans-sc": "^6.0.0",
+    "@fontsource-variable/noto-serif-sc": "^6.0.0",
+    "prettier": "^3.10.3",
+    "subset-font": "^2.10.0"
   }
 }

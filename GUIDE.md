@@ -4,7 +4,19 @@
 
 浏览器打开试玩地址即可进入工作站。推荐电脑端使用。在线版和本地文件的存档相互独立，在线更新沿用同一网址及存档键。离线游玩可下载 docs/index.html。
 
-## v1.2 夜班互动
+## v2.0 零点交接
+
+从工作站顶栏进入「零点交接」，或者打开[联班调度台](https://a19965531911-cmd.github.io/whos-on-call-tonight/#/shift)。原八床和 09–12 床联班的进度分开保存，沿用原存档键。
+
+1. 在调度台选择 12 分钟、7 分钟或不限时，点击接班。四个科室同时开始计时。数字 1 到 4 对应 09 到 12 床。先接通一个回电对象即可停止本床的催办。可以先回完四通电话，再逐床取证。
+2. 在原始记录里勾选两条证据，核对会诊回执。迟回电需要补签。倒计时只模拟教学任务的紧迫感，不能用于真实分诊。
+3. 在机制纠错页选择三个词条，按顺序组装因果链。点击放错的词条可撤回。部分床位还需要计算。展开中文药品速查可离线阅读资料摘要。
+4. 完成四床后进入主任查房，对比各床变化方向。可导出本班文本记录，含备注和复习定位。开始下一班仅保留前一班摘要和累计学习记录。
+5. 联班中 P 暂停，Esc 回调度台。离开联班、切到后台自动停表。手机经典界面顶部的床号、任务、证据和时钟分别打开床位列表、任务栏、证据夹和计时控制。
+
+09–12 床依据期末笔记及以下药品资料改编，均为待审核模拟内容。四床内置中文摘要，联网可核对 [环丙沙星与茶碱](https://www.dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=351b41db-622f-a1eb-e063-6294a90a5667&type=pdf#page=22)、[氯吡格雷与奥美拉唑](https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=669f0bc6-f173-484d-8efe-c006683b25d1)、[左旋多巴与卡比多巴](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?audience=professional&setid=5682a705-de0e-6b70-e063-6394a90aadfb)、[多西环素与铁剂](https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c36798a1-b865-4e94-9905-5af024a9e250)。
+
+## 经典工作站 · 夜班互动
 
 你是明德医院的轮转医学生。八床患者的检验结果、执行记录和会诊意见里藏着不同的药理学问题。核对线索、回拨护士站、纠正模拟医嘱，最后接受王主任的交班提问。
 
@@ -44,7 +56,7 @@
 
 ## 发布方式
 
-GitHub Pages 跟随 main 分支的 docs 目录自动部署。维护者原工作区在本地 Git 配置中开启 mingde.publish，运行 npm run build 时会自动执行类型检查和八床浏览器测试，成功后仅提交发布清单内的文件并推送。其他克隆默认只构建离线文件。仅保存源文件不会触发上传。
+GitHub Pages 跟随 main 分支的 docs 目录自动部署。维护者原工作区在本地 Git 配置中开启 mingde.publish，运行 npm run build 时会自动执行类型检查和十二床浏览器测试，成功后仅提交发布清单内的文件并推送。其他克隆默认只构建离线文件。仅保存源文件不会触发上传。
 
 ## 源码与验证
 
@@ -62,4 +74,6 @@ npm test
 - main.tsx 包含 React 组件、哈希路由、审核交互与导入校验。style.css 为工作站样式。
 - engine.ts 管理存档、解锁、题目映射和复习算法。story.ts 是消息和角色。data.ts 汇总章节、病例和题目。integrated.ts 提供综合病例、用药清单、补充会诊、复核依据与新增药品。
 - 按现有结构在 cases 末尾追加病例，床号按 01、02 顺序连续递增，旧存档依赖顺序。pick 为报告行下标，fields 为 [字段名, 正确值, 可选的下拉选项]，correct 为纠错意见下标。需要强制回查历史时设 needsHistory。story.ts 可按床号增加对话。
+- MidnightDesk.tsx 和 midnight.ts 定义联合值班界面、四个病例、会诊分支和复盘。midnight-test.cjs 覆盖两条路径、手机界面和回电超时。
+- build.mjs 按界面与病例文字生成 Noto Sans SC 和 Noto Serif SC 的字体子集，内嵌 Manrope 和 SIL OFL 授权文本。
 - build.mjs 使用 esbuild 将 React、图标、CSV 解析器和样式内联。test.cjs 覆盖连续交班、错误重试、刷新、导入、审核表单和角色切换。

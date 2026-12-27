@@ -6,7 +6,12 @@
 !/build.mjs
 !/publish.mjs
 !/test.cjs
+!/midnight-test.cjs
+!/media/midnight.png
 !/main.tsx
+!/midnight.ts
+!/MidnightDesk.tsx
+!/midnight.css
 !/style.css
 !/data.ts
 !/engine.ts

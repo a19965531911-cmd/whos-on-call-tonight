@@ -4,11 +4,21 @@ const { chromium } = require("playwright"),
   let b = await chromium.launch({ channel: "msedge", headless: true });
   try {
     let p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-    p.on("pageerror", console.error);
-    p.setDefaultTimeout(3000);
-    await p.goto(pathToFileURL(process.cwd() + "/index.html").href);
+    const errors = [];
+    p.on("pageerror", (e) => {
+      errors.push(e);
+      console.error(e);
+    });
+    p.setDefaultTimeout(8000);
+    p.setDefaultNavigationTimeout(45000);
+    const target =
+      process.env.MD_GAME_URL ||
+      pathToFileURL(process.cwd() + "/index.html").href;
+    await p.goto(target);
     let click = async (t) => p.getByText(t, { exact: true }).first().click(),
       btn = async (t) => p.getByRole("button", { name: t }).first().click();
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(400);
     await p.screenshot({ path: "screen.png" });
     await btn("摘录现病史");
     await p.keyboard.press("e");
@@ -257,11 +267,11 @@ const { chromium } = require("playwright"),
     await p.getByText(/02 床 · 复印/).waitFor();
     console.log("replay and previous handover OK");
     p = await b.newPage();
-    p.setDefaultTimeout(6000);
+    p.setDefaultTimeout(8000);
+    p.setDefaultNavigationTimeout(45000);
+    p.on("pageerror", (e) => errors.push(e));
     await p.clock.install();
-    await p.goto(
-      pathToFileURL(process.cwd() + "/index.html").href + "#/patients/06/chart",
-    );
+    await p.goto(target + "#/patients/06/chart");
     await p.setViewportSize({ width: 1003, height: 889 });
     await btn("提取线索");
     await btn("查看检验报告");
@@ -272,6 +282,7 @@ const { chromium } = require("playwright"),
     await p.screenshot({ path: "late.png" });
     await p.locator("tbody tr").first().locator("td").last().click();
     await p.getByText("对照区 · 1 项").waitFor();
+    require("node:assert").equal(errors.length, 0);
     console.log("timers, calls, evidence, night mode OK");
   } finally {
     await b.close();
