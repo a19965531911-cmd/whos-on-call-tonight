@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="292" viewBox="0 0 1200 292" role="img" aria-label="今晚谁值班？明德医院药理学夜班工作站">
+<defs>
+<linearGradient id="night" x1="0" x2=".85" y1="0" y2="1"><stop stop-color="#071c38"/><stop offset=".64" stop-color="#0c3665"/><stop offset="1" stop-color="#167598"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#081f3e"/><stop offset=".85" stop-color="#081f3e" stop-opacity="0"/></linearGradient>
+<pattern id="far" width="11" height="11" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#3376a3"/></pattern>
+<pattern id="near" width="20" height="21" patternUnits="userSpaceOnUse"><rect width="12" height="11" fill="#4388a9"/></pattern>
+</defs>
+<rect width="1200" height="292" fill="url(#night)"/>
+<circle cx="0" cy="0" r="1.6" fill="#bedfff" opacity="0.8"/>
+<circle cx="197" cy="59" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="394" cy="118" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="591" cy="177" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="788" cy="51" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="985" cy="110" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1182" cy="169" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="179" cy="43" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="376" cy="102" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="573" cy="161" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="770" cy="35" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="967" cy="94" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1164" cy="153" r="1.6" fill="#bedfff" opacity="0.8"/>
+<circle cx="161" cy="27" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="358" cy="86" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="555" cy="145" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="752" cy="19" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="949" cy="78" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1146" cy="137" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="143" cy="11" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="340" cy="70" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="537" cy="129" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="734" cy="3" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="931" cy="62" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1128" cy="121" r="1.6" fill="#bedfff" opacity="0.8"/>
+<circle cx="125" cy="180" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="322" cy="54" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="519" cy="113" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="716" cy="172" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="913" cy="46" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1110" cy="105" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="107" cy="164" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="304" cy="38" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="501" cy="97" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="698" cy="156" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="895" cy="30" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1092" cy="89" r="1.6" fill="#bedfff" opacity="0.8"/>
+<circle cx="89" cy="148" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="286" cy="22" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="483" cy="81" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="680" cy="140" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="877" cy="14" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1074" cy="73" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="71" cy="132" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="268" cy="6" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="465" cy="65" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="662" cy="124" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="859" cy="183" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1056" cy="57" r="1.6" fill="#bedfff" opacity="0.8"/>
+<circle cx="53" cy="116" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="250" cy="175" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="447" cy="49" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="644" cy="108" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="841" cy="167" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="1038" cy="41" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="35" cy="100" r="0.9" fill="#bedfff" opacity="0.35"/>
+<circle cx="232" cy="159" r="1.6" fill="#bedfff" opacity="0.35"/>
+<circle cx="429" cy="33" r="0.9" fill="#bedfff" opacity="0.8"/>
+<circle cx="684" cy="68" r="56" fill="#86ecff" opacity=".045"/>
+<path d="M692 35a34 34 0 1 0 23 50 35 35 0 0 1-23-50" fill="#fff2bd"/>
+<g shape-rendering="crispEdges"><g transform="translate(22 269)"><rect width="47" height="23" fill="#123960"/><rect x="6" y="8" width="35" height="15" fill="url(#far)"/></g>
+<g transform="translate(73 232)"><rect width="47" height="60" fill="#123960"/><rect x="6" y="8" width="35" height="52" fill="url(#far)"/></g>
+<g transform="translate(124 240)"><rect width="47" height="52" fill="#123960"/><rect x="6" y="8" width="35" height="44" fill="url(#far)"/></g>
+<g transform="translate(175 248)"><rect width="47" height="44" fill="#123960"/><rect x="6" y="8" width="35" height="36" fill="url(#far)"/></g>
+<g transform="translate(226 256)"><rect width="47" height="36" fill="#123960"/><rect x="6" y="8" width="35" height="28" fill="url(#far)"/></g>
+<g transform="translate(277 264)"><rect width="47" height="28" fill="#123960"/><rect x="6" y="8" width="35" height="20" fill="url(#far)"/></g>
+<g transform="translate(328 227)"><rect width="47" height="65" fill="#123960"/><rect x="6" y="8" width="35" height="57" fill="url(#far)"/></g>
+<g transform="translate(379 235)"><rect width="47" height="57" fill="#123960"/><rect x="6" y="8" width="35" height="49" fill="url(#far)"/></g>
+<g transform="translate(430 243)"><rect width="47" height="49" fill="#123960"/><rect x="6" y="8" width="35" height="41" fill="url(#far)"/></g>
+<g transform="translate(481 251)"><rect width="47" height="41" fill="#123960"/><rect x="6" y="8" width="35" height="33" fill="url(#far)"/></g>
+<g transform="translate(532 259)"><rect width="47" height="33" fill="#123960"/><rect x="6" y="8" width="35" height="25" fill="url(#far)"/></g>
+<g transform="translate(583 229)"><rect width="47" height="63" fill="#123960"/><rect x="6" y="8" width="35" height="55" fill="url(#far)"/></g>
+<g transform="translate(634 192)"><rect width="47" height="100" fill="#123960"/><rect x="6" y="8" width="35" height="92" fill="url(#far)"/></g>
+<g transform="translate(685 200)"><rect width="47" height="92" fill="#123960"/><rect x="6" y="8" width="35" height="84" fill="url(#far)"/></g>
+<g transform="translate(736 208)"><rect width="47" height="84" fill="#123960"/><rect x="6" y="8" width="35" height="76" fill="url(#far)"/></g>
+<g transform="translate(787 216)"><rect width="47" height="76" fill="#123960"/><rect x="6" y="8" width="35" height="68" fill="url(#far)"/></g>
+<g transform="translate(838 224)"><rect width="47" height="68" fill="#123960"/><rect x="6" y="8" width="35" height="60" fill="url(#far)"/></g>
+<g transform="translate(889 187)"><rect width="47" height="105" fill="#123960"/><rect x="6" y="8" width="35" height="97" fill="url(#far)"/></g>
+<g transform="translate(940 195)"><rect width="47" height="97" fill="#123960"/><rect x="6" y="8" width="35" height="89" fill="url(#far)"/></g>
+<g transform="translate(991 203)"><rect width="47" height="89" fill="#123960"/><rect x="6" y="8" width="35" height="81" fill="url(#far)"/></g>
+<g transform="translate(1042 211)"><rect width="47" height="81" fill="#123960"/><rect x="6" y="8" width="35" height="73" fill="url(#far)"/></g>
+<g transform="translate(1093 219)"><rect width="47" height="73" fill="#123960"/><rect x="6" y="8" width="35" height="65" fill="url(#far)"/></g>
+<g transform="translate(1144 227)"><rect width="47" height="65" fill="#123960"/><rect x="6" y="8" width="35" height="57" fill="url(#far)"/></g>
+<g transform="translate(1195 190)"><rect width="47" height="102" fill="#123960"/><rect x="6" y="8" width="35" height="94" fill="url(#far)"/></g>
+
+<path fill="#092647" d="M587 292v-70h35v-20h88v-14h50v104zM1020 292V159h88v20h29v113z"/>
+<path fill="url(#near)" d="M628 292v-78h121v78zM1026 292V184h101v108z"/>
+<path d="M754 292V100h22V80h69V63h87v37h98v192z" fill="#0a2345"/>
+<path fill="#0e4066" d="M754 100h276v33H754zM754 133h9v159h-9zM1016 133h14v159h-14z"/>
+<path d="M750 100h284M754 132h276" stroke="#55c6d4" stroke-width="4"/>
+<path d="M802 80V44m0 12h15m-15 7h-9" stroke="#1f4e73" stroke-width="3"/><circle cx="802" cy="43" r="3" fill="#ff9385"/>
+<path d="M882 70h12v9h9v12h-9v9h-12v-9h-9V79h9z" fill="#80f3df"/>
+<path fill="#ffcf81" d="M775 141h15v12h-15z"/><path stroke="#b88149" d="M782 141v12"/>
+<path fill="#174672" d="M799 141h15v12h-15z"/>
+<path fill="#59acd0" d="M823 141h15v12h-15z"/>
+<path fill="#ffcf81" d="M847 141h15v12h-15z"/><path stroke="#b88149" d="M854 141v12"/>
+<path fill="#174672" d="M871 141h15v12h-15z"/>
+<path fill="#174672" d="M895 141h15v12h-15z"/>
+<path fill="#59acd0" d="M919 141h15v12h-15z"/>
+<path fill="#174672" d="M943 141h15v12h-15z"/>
+<path fill="#174672" d="M967 141h15v12h-15z"/>
+<path fill="#59acd0" d="M991 141h15v12h-15z"/>
+<path fill="#59acd0" d="M775 166h15v12h-15z"/>
+<path fill="#59acd0" d="M799 166h15v12h-15z"/>
+<path fill="#59acd0" d="M823 166h15v12h-15z"/>
+<path fill="#59acd0" d="M847 166h15v12h-15z"/>
+<path fill="#59acd0" d="M871 166h15v12h-15z"/>
+<path fill="#59acd0" d="M895 166h15v12h-15z"/>
+<path fill="#59acd0" d="M919 166h15v12h-15z"/>
+<path fill="#59acd0" d="M943 166h15v12h-15z"/>
+<path fill="#59acd0" d="M967 166h15v12h-15z"/>
+<path fill="#59acd0" d="M991 166h15v12h-15z"/>
+<path fill="#174672" d="M775 191h15v12h-15z"/>
+<path fill="#ffcf81" d="M799 191h15v12h-15z"/><path stroke="#b88149" d="M806 191v12"/>
+<path fill="#59acd0" d="M823 191h15v12h-15z"/>
+<path fill="#174672" d="M847 191h15v12h-15z"/>
+<path fill="#174672" d="M871 191h15v12h-15z"/>
+<path fill="#ffcf81" d="M895 191h15v12h-15z"/><path stroke="#b88149" d="M902 191v12"/>
+<path fill="#59acd0" d="M919 191h15v12h-15z"/>
+<path fill="#174672" d="M943 191h15v12h-15z"/>
+<path fill="#ffcf81" d="M967 191h15v12h-15z"/><path stroke="#b88149" d="M974 191v12"/>
+<path fill="#59acd0" d="M991 191h15v12h-15z"/>
+<path fill="#ffcf81" d="M775 216h15v12h-15z"/><path stroke="#b88149" d="M782 216v12"/>
+<path fill="#174672" d="M799 216h15v12h-15z"/>
+<path fill="#59acd0" d="M823 216h15v12h-15z"/>
+<path fill="#174672" d="M847 216h15v12h-15z"/>
+<path fill="#59acd0" d="M871 216h15v12h-15z"/>
+<path fill="#ffcf81" d="M895 216h15v12h-15z"/><path stroke="#b88149" d="M902 216v12"/>
+<path fill="#174672" d="M919 216h15v12h-15z"/>
+<path fill="#ffcf81" d="M943 216h15v12h-15z"/><path stroke="#b88149" d="M950 216v12"/>
+<path fill="#174672" d="M967 216h15v12h-15z"/>
+<path fill="#59acd0" d="M991 216h15v12h-15z"/>
+<path fill="#59acd0" d="M775 241h15v12h-15z"/>
+<path fill="#59acd0" d="M799 241h15v12h-15z"/>
+<path fill="#ffcf81" d="M823 241h15v12h-15z"/><path stroke="#b88149" d="M830 241v12"/>
+<path fill="#ffcf81" d="M847 241h15v12h-15z"/><path stroke="#b88149" d="M854 241v12"/>
+<path fill="#174672" d="M871 241h15v12h-15z"/>
+<path fill="#174672" d="M895 241h15v12h-15z"/>
+<path fill="#174672" d="M919 241h15v12h-15z"/>
+<path fill="#174672" d="M943 241h15v12h-15z"/>
+<path fill="#59acd0" d="M967 241h15v12h-15z"/>
+<path fill="#59acd0" d="M991 241h15v12h-15z"/>
+<path fill="#174672" d="M775 266h15v12h-15z"/>
+<path fill="#174672" d="M799 266h15v12h-15z"/>
+<path fill="#ffcf81" d="M823 266h15v12h-15z"/><path stroke="#b88149" d="M830 266v12"/>
+<path fill="#59acd0" d="M847 266h15v12h-15z"/>
+<path fill="#59acd0" d="M871 266h15v12h-15z"/>
+<path fill="#174672" d="M895 266h15v12h-15z"/>
+<path fill="#174672" d="M919 266h15v12h-15z"/>
+<path fill="#ffcf81" d="M943 266h15v12h-15z"/><path stroke="#b88149" d="M950 266v12"/>
+<path fill="#ffcf81" d="M967 266h15v12h-15z"/><path stroke="#b88149" d="M974 266v12"/>
+<path fill="#59acd0" d="M991 266h15v12h-15z"/>
+
+<path fill="#071d38" d="M0 262H521v-12h51v20h142v-12h77v-10h42v44H0zM961 292v-31h75v-12h83v-14h81v57z"/>
+<path fill="#125372" d="M838 257h106v35H838z"/><path fill="#a9ebf0" d="M860 264h26v28h-26zm32 0h26v28h-26z"/><path fill="#51bcce" d="M824 250h134v8H824z"/>
+</g>
+<text x="892" y="123" text-anchor="middle" fill="#c8faff" font-family="Arial,sans-serif" font-size="16" font-weight="bold" letter-spacing="3">MINGDE HOSPITAL</text>
+<rect width="672" height="292" fill="url(#fade)"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<path fill="#61e3cb" d="M63 43h9v8h8v9h-8v8h-9v-8h-8v-9h8z"/>
+<text x="95" y="63" font-size="20" fill="#92e9df" letter-spacing="3">明德医院　/　夜班工作站</text>
+<text x="51" y="158" font-size="76" font-weight="bold" fill="#f6fcff" letter-spacing="4">今晚谁值班？</text>
+<text x="57" y="199" fill="#9fcaf0" font-family="Arial,sans-serif" letter-spacing="4.1" font-size="19">WHO’S ON CALL TONIGHT?</text>
+<path d="M57 242h43l7-9 9 19 11-35 8 25h50" fill="none" stroke="#61e3cb" stroke-width="3"/>
+<text x="204" y="249" fill="#e6f2ff" font-size="20" letter-spacing="2">药理学临床推理解谜游戏</text>
+</g></svg>

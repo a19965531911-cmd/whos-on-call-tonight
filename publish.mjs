@@ -5,7 +5,7 @@ const repo='https://github.com/a19965531911-cmd/whos-on-call-tonight.git'
 const enabled=spawnSync('git',['config','--local','--get','mingde.publish'],{encoding:'utf8'})
 if(enabled.stdout?.trim()!=='true')process.exit(0)
 if(git('branch','--show-current')!=='main'||git('remote','get-url','--push','origin')!==repo)throw Error('发布目标与维护工作区不一致')
-const files=['.gitignore','AGENTS.md','README.md','THIRD_PARTY.txt','build.mjs','publish.mjs','test.cjs','main.tsx','style.css','data.ts','engine.ts','integrated.ts','story.ts','package.json','package-lock.json','docs/.nojekyll','docs/index.html']
+const files=['.gitignore','AGENTS.md','README.md','GUIDE.md','media/cover.svg','media/ward.png','media/ward-night.png','THIRD_PARTY.txt','build.mjs','publish.mjs','test.cjs','main.tsx','style.css','data.ts','engine.ts','integrated.ts','story.ts','package.json','package-lock.json','docs/.nojekyll','docs/index.html']
 if(git('diff','--cached','--name-only').split('\n').some(x=>x&&!files.includes(x)))throw Error('暂存区有其他文件，停止发布')
 execFileSync(process.execPath,[process.env.npm_execpath,'run','check'],{stdio:'inherit'})
 execFileSync(process.execPath,['test.cjs'],{stdio:'inherit'})

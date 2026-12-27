@@ -18,3 +18,8 @@
 !/docs/.nojekyll
 !/docs/index.html
 
+!/GUIDE.md
+!/media/
+!/media/cover.svg
+!/media/ward.png
+!/media/ward-night.png
